@@ -113,7 +113,7 @@ function SuccessView({ booking, slot, onCopy, copied }) {
         <button
           type="button"
           onClick={onCopy}
-          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-ocean-700 hover:text-ocean-900"
+          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-ocean-700 transition-colors hover:text-ocean-900"
         >
           <Copy className="size-3.5" aria-hidden="true" />
           {copied ? 'Nusxalandi' : 'Kodni nusxalash'}
@@ -255,7 +255,7 @@ export default function BookingStepper({ slot, onClose }) {
                     aria-label="Kamaytirish"
                     onClick={() => setPeople(Math.max(effectivePeople - 1, 1))}
                     disabled={effectivePeople <= 1}
-                    className="flex size-9 items-center justify-center rounded-lg bg-aqua-300 transition-colors hover:bg-aqua-400 disabled:opacity-40"
+                    className="flex size-9 items-center justify-center rounded-lg bg-aqua-300 transition-colors hover:not-disabled:bg-aqua-400 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Minus className="size-4" aria-hidden="true" />
                   </button>
@@ -267,7 +267,7 @@ export default function BookingStepper({ slot, onClose }) {
                     aria-label="Ko'paytirish"
                     onClick={() => setPeople(Math.min(effectivePeople + 1, maxPeople))}
                     disabled={effectivePeople >= maxPeople}
-                    className="flex size-9 items-center justify-center rounded-lg bg-aqua-300 transition-colors hover:bg-aqua-400 disabled:opacity-40"
+                    className="flex size-9 items-center justify-center rounded-lg bg-aqua-300 transition-colors hover:not-disabled:bg-aqua-400 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Plus className="size-4" aria-hidden="true" />
                   </button>
