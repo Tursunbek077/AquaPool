@@ -13,7 +13,7 @@ export default function CoachesPreview() {
         title="Xalqaro toifadagi yetakchi murabbiylar"
         description="Professional sport ustalari va sertifikatlangan instruktorlar bilan natijaga erishing."
         action={
-          <Link to="/murabbiylar" className="inline-flex items-center gap-1.5 text-sm font-bold text-ocean-700 hover:text-ocean-900">
+          <Link to="/murabbiylar" className="inline-flex items-center gap-1.5 text-sm font-bold text-ocean-700 transition-colors hover:text-ocean-900">
             Barcha murabbiylarni ko'rish <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         }

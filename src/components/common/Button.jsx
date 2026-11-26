@@ -3,17 +3,17 @@ import Spinner from './Spinner'
 
 const VARIANTS = {
   // Asosiy: "Bron qilish", "Joy band qilish"
-  primary: 'bg-ocean-600 text-white shadow-sm hover:bg-ocean-700 active:bg-ocean-900',
+  primary: 'bg-ocean-600 text-white shadow-sm hover:not-disabled:bg-ocean-700 active:not-disabled:bg-ocean-900',
   // Yumshoq: "Batafsil", "Tanlash"
-  soft: 'bg-aqua-300 text-navy-900 hover:bg-aqua-400',
+  soft: 'bg-aqua-300 text-navy-900 hover:not-disabled:bg-aqua-400',
   // To'q: "Maslahat olish", to'q fondagi tugmalar
-  dark: 'bg-navy-900 text-white hover:bg-navy-800',
+  dark: 'bg-navy-900 text-white hover:not-disabled:bg-navy-800',
   // Chiziqli
-  outline: 'border border-ocean-600 bg-transparent text-ocean-700 hover:bg-ocean-100',
+  outline: 'border border-ocean-600 bg-transparent text-ocean-700 hover:not-disabled:bg-ocean-100',
   // Fonsiz
-  ghost: 'bg-transparent text-navy-900 hover:bg-aqua-200',
+  ghost: 'bg-transparent text-navy-900 hover:not-disabled:bg-aqua-200',
   // Bekor qilish / rad etish
-  danger: 'bg-danger-600 text-white hover:bg-danger-600/90',
+  danger: 'bg-danger-600 text-white hover:not-disabled:bg-danger-600/90',
 }
 
 const SIZES = {

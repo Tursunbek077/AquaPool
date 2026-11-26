@@ -109,7 +109,7 @@ export default function ContactPage() {
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide text-navy-500">{label}</p>
                 {href ? (
-                  <a href={href} className="mt-0.5 block text-sm font-semibold hover:text-ocean-700">
+                  <a href={href} className="mt-0.5 block text-sm font-semibold transition-colors hover:text-ocean-700">
                     {value}
                   </a>
                 ) : (

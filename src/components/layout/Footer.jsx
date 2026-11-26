@@ -83,13 +83,13 @@ export default function Footer() {
             </li>
             <li className="flex gap-2">
               <Phone className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
-              <a href={siteInfo.phoneHref} className="hover:text-ocean-700">
+              <a href={siteInfo.phoneHref} className="transition-colors hover:text-ocean-700">
                 {siteInfo.phone}
               </a>
             </li>
             <li className="flex gap-2">
               <Mail className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
-              <a href={`mailto:${siteInfo.email}`} className="hover:text-ocean-700">
+              <a href={`mailto:${siteInfo.email}`} className="transition-colors hover:text-ocean-700">
                 {siteInfo.email}
               </a>
             </li>
@@ -127,10 +127,10 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-navy-700 sm:flex-row sm:px-8">
           <p>© {CURRENT_YEAR} AquaPool. Barcha huquqlar himoyalangan.</p>
           <div className="flex gap-5">
-            <Link to="/aloqa" className="hover:text-ocean-700">
+            <Link to="/aloqa" className="transition-colors hover:text-ocean-700">
               Foydalanish shartlari
             </Link>
-            <Link to="/aloqa" className="hover:text-ocean-700">
+            <Link to="/aloqa" className="transition-colors hover:text-ocean-700">
               Maxfiylik
             </Link>
           </div>

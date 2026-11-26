@@ -15,7 +15,7 @@ export default function ServicesPreview() {
         eyebrow="Bizning xizmatlar"
         title="Barcha darajalar uchun suzish imkoniyatlari"
         action={
-          <Link to="/xizmatlar" className="inline-flex items-center gap-1.5 text-sm font-bold text-ocean-700 hover:text-ocean-900">
+          <Link to="/xizmatlar" className="inline-flex items-center gap-1.5 text-sm font-bold text-ocean-700 transition-colors hover:text-ocean-900">
             Barcha xizmatlarni ko'rish <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         }
