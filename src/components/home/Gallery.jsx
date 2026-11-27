@@ -20,7 +20,7 @@ export default function Gallery() {
   }
 
   return (
-    <Section tone="aqua">
+    <Section tone="aqua" compact>
       <div className="mb-6 flex items-end justify-between gap-4">
         <h2 className="text-2xl font-extrabold tracking-tight">Majmuamiz fotogalereyasi</h2>
         <div className="flex gap-2">

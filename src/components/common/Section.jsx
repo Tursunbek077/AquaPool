@@ -7,9 +7,10 @@ const TONES = {
 }
 
 // Sahifa bo'limi: fon rangi, ichki oraliq va markazlashgan konteyner.
-export default function Section({ tone = 'aqua', id, className, containerClassName, children }) {
+// compact: Bosh sahifa (Figma) uchun ixcham oraliq, tepa va pastdan 40px.
+export default function Section({ tone = 'aqua', id, compact = false, className, containerClassName, children }) {
   return (
-    <section id={id} className={cn('scroll-mt-24 py-16 sm:py-20', TONES[tone], className)}>
+    <section id={id} className={cn('scroll-mt-24', compact ? 'py-10' : 'py-16 sm:py-20', TONES[tone], className)}>
       <div className={cn('mx-auto max-w-7xl px-4 sm:px-8', containerClassName)}>{children}</div>
     </section>
   )

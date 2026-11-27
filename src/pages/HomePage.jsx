@@ -12,9 +12,11 @@ import TariffsPreview from '../components/home/TariffsPreview'
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <QuickBooking />
-      <StatsStrip />
+      <div className="bg-gradient-to-b from-aqua-100 to-aqua-50">
+        <Hero />
+        <QuickBooking />
+        <StatsStrip />
+      </div>
       <Features />
       <ServicesPreview />
       <TariffsPreview />

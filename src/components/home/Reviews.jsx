@@ -12,9 +12,9 @@ function initials(name) {
 
 export default function Reviews() {
   return (
-    <Section tone="white">
+    <Section tone="white" compact>
       <SectionHeading eyebrow="Mijozlarimiz e'tirofi" title="Haqiqiy tajribalar va iliq fikrlar" />
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3">
         {initialReviews.map((review) => (
           <Card key={review.id} tone="soft" className="flex flex-col">
             <div className="flex gap-0.5" role="img" aria-label={`${review.rating} yulduz`}>
