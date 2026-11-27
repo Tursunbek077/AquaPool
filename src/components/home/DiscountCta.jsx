@@ -3,7 +3,7 @@ import CallbackForm from './CallbackForm'
 
 export default function DiscountCta() {
   return (
-    <Section tone="white" className="py-12 sm:py-16">
+    <Section tone="white" compact>
       <div className="grid gap-8 rounded-3xl bg-navy-900 p-6 text-white sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
         <div>
           <Badge variant="ocean">Maxsus chegirma</Badge>

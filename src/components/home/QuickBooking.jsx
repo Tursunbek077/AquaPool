@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { CalendarDays, Clock, Droplets } from 'lucide-react'
+import { CalendarDays, Clock, Droplets, Ticket } from 'lucide-react'
 import { TIME_BANDS } from '../../data/initialSchedule'
 import { getScheduleDates, getScheduleServices } from '../../services/scheduleService'
 import { todayISO } from '../../utils/formatters'
 import { Button, Card, Input, Select } from '../common'
 
 const TIME_OPTIONS = TIME_BANDS
+
+// Figma: maydonlar chegarasiz, ochiq havorang fonda
+const FIELD = 'bg-aqua-100! border-transparent!'
 
 // Jadvalda mashg'uloti bor xizmatlar (boshqalari bo'yicha slot topilmasdi)
 const SERVICE_OPTIONS = getScheduleServices().map((service) => ({ value: service.id, label: service.title }))
@@ -25,13 +28,14 @@ export default function QuickBooking() {
   }
 
   return (
-    <div className="relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:px-8">
+    <div className="mx-auto mt-4 max-w-7xl px-4 sm:px-8">
       <Card padding="md" className="shadow-pop">
-        <form onSubmit={handleSubmit} className="grid items-end gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+        <form onSubmit={handleSubmit} className="grid items-end gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Select
             label="Xizmat turini tanlang"
             icon={<Droplets className="size-4" />}
             options={SERVICE_OPTIONS}
+            selectClassName={FIELD}
             value={service}
             onChange={(e) => setService(e.target.value)}
           />
@@ -46,6 +50,7 @@ export default function QuickBooking() {
               max={getScheduleDates().at(-1)}
               value={date}
               onChange={(e) => setDate(e.target.value)}
+              inputClassName={FIELD}
               icon={<CalendarDays className="size-4 text-ocean-600" />}
               required
             />
@@ -54,10 +59,16 @@ export default function QuickBooking() {
             label="Qulay vaqt oralig'i"
             icon={<Clock className="size-4" />}
             options={TIME_OPTIONS}
+            selectClassName={FIELD}
             value={time}
             onChange={(e) => setTime(e.target.value)}
           />
-          <Button type="submit" size="md" className="md:col-span-2 lg:col-span-1 lg:h-11">
+          <Button
+            type="submit"
+            size="md"
+            className="md:col-span-2 lg:col-span-1"
+            leftIcon={<Ticket className="size-4" aria-hidden="true" />}
+          >
             Joy band qilish
           </Button>
         </form>

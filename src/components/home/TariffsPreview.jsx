@@ -9,13 +9,13 @@ const PREVIEW = ['basic', 'premium-vip', 'family']
 
 export default function TariffsPreview() {
   return (
-    <Section tone="white">
+    <Section tone="white" compact>
       <SectionHeading
         eyebrow="Foydali a'zolik"
         title="O'zingizga mos tarif rejasini tanlang"
         description="Barcha paketlarimiz tarkibida zamonaviy trenajyor zali va dush xonalari xizmati mavjud."
       />
-      <div className="grid items-stretch gap-6 lg:grid-cols-3 lg:gap-8">
+      <div className="grid items-stretch gap-6 lg:grid-cols-3">
         {PREVIEW.map((tariff) => (
           <TariffCard key={tariff.id} tariff={tariff} tone={tariff.popular ? 'featured' : 'light'} />
         ))}
