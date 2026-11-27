@@ -74,13 +74,15 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 xl:flex">
+        <div className="hidden shrink-0 items-center gap-3 whitespace-nowrap xl:flex">
+          {/* Konteyner 1280px bilan cheklangan: raqam matni sig'maydi, shuning uchun faqat ikonka */}
           <a
             href={siteInfo.phoneHref}
-            className="hidden items-center gap-2 text-sm font-semibold text-navy-900 2xl:flex"
+            title={siteInfo.phone}
+            aria-label={`Qo'ng'iroq qilish: ${siteInfo.phone}`}
+            className="hidden size-9 items-center justify-center rounded-full bg-aqua-200 text-ocean-600 transition-colors hover:bg-ocean-600 hover:text-white 2xl:flex"
           >
-            <Phone className="size-4 text-ocean-600" aria-hidden="true" />
-            {siteInfo.phone}
+            <Phone className="size-4" aria-hidden="true" />
           </a>
           {isSignedIn ? (
             <Link
@@ -89,7 +91,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-aqua-100"
             >
               <Avatar profile={profile} />
-              <span className="max-w-24 truncate">{profile.name.split(' ')[0]}</span>
+              <span className="max-w-20 truncate">{profile.name.split(' ')[0]}</span>
             </Link>
           ) : (
             <Button as={Link} to="/kirish" variant="ghost" size="sm">
@@ -115,7 +117,10 @@ export default function Navbar() {
 
       {/* Mobil menyu */}
       {menuOpen && (
-        <div id="mobil-menyu" className="border-t border-aqua-300 bg-white xl:hidden">
+        <div
+          id="mobil-menyu"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-aqua-300 bg-white xl:hidden"
+        >
           <nav aria-label="Mobil menyu" className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-8">
             {publicNav.map((item) => {
               const active = isItemActive(item, location)
