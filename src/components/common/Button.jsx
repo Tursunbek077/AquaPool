@@ -19,7 +19,7 @@ const VARIANTS = {
 const SIZES = {
   // xs: karta ichidagi kichik tugma; xl: Hero tugmalari (Figma: 48px balandlik)
   // Telefonda ixchamroq (36-40px), sm+ da Figma o'lchami
-  xs: 'h-9 gap-1.5 px-3.5 text-xs sm:h-8 sm:px-4',
+  xs: 'h-8 gap-1.5 px-3 text-xs sm:px-4',
   sm: 'h-10 gap-1.5 px-3 text-sm sm:h-9',
   md: 'h-10 gap-2 px-5 text-sm sm:h-11',
   lg: 'h-13 gap-2 px-7 text-base',

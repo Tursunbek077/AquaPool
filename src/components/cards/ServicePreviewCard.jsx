@@ -262,7 +262,7 @@ export default function ServicePreviewCard({ service, preview }) {
           <SmartImage
             src={`/images/facilities/${service.id}.jpg`}
             alt={title}
-            className="h-36 sm:h-48"
+            className="h-32 sm:h-48"
             imgClassName={cn(IMG_BASE, IMG_ZOOM[fx])}
           />
           <div
@@ -297,8 +297,8 @@ export default function ServicePreviewCard({ service, preview }) {
           )}
         />
 
-        <div className="relative flex flex-1 flex-col p-4">
-          <h3 className="relative text-lg font-bold leading-6 sm:text-xl sm:leading-7">
+        <div className="relative flex flex-1 flex-col p-3.5 sm:p-4">
+          <h3 className="relative text-base font-bold leading-6 sm:text-xl sm:leading-7">
             {title}
             <span
               aria-hidden="true"
@@ -308,15 +308,15 @@ export default function ServicePreviewCard({ service, preview }) {
               )}
             />
           </h3>
-          <p className="mt-2 text-sm leading-5 text-navy-500">{description}</p>
+          <p className="mt-1.5 text-[13px] leading-[18px] text-navy-500 sm:mt-2 sm:text-sm sm:leading-5">{description}</p>
 
-          <ul className="mt-3 flex items-center justify-between gap-2 border-t border-aqua-300 pt-3 text-xs font-semibold text-navy-700">
+          <ul className="mt-2.5 flex items-center justify-between gap-2 border-t border-aqua-300 pt-2.5 text-[11px] font-semibold text-navy-700 sm:mt-3 sm:pt-3 sm:text-xs">
             {meta.map(({ icon: Icon, text }, i) => (
               <li key={text} className="flex items-center gap-1.5">
                 <Icon
                   style={{ animationDelay: `${i * 150}ms` }}
                   className={cn(
-                    'size-3.5 text-navy-500 transition-colors duration-300 group-hover:motion-safe:animate-hop',
+                    'size-3 text-navy-500 transition-colors duration-300 group-hover:motion-safe:animate-hop sm:size-3.5',
                     theme.accent,
                   )}
                   aria-hidden="true"
@@ -326,10 +326,10 @@ export default function ServicePreviewCard({ service, preview }) {
             ))}
           </ul>
 
-          <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          <div className="mt-auto flex items-end justify-between gap-2 pt-3 sm:gap-3 sm:pt-4">
             <p>
-              <span className="block text-xs text-navy-500">{priceLabel}</span>
-              <span className="block origin-left whitespace-nowrap font-display text-lg font-extrabold text-ocean-700 transition-transform sm:text-xl duration-300 group-hover:scale-110">
+              <span className="block text-[11px] text-navy-500 sm:text-xs">{priceLabel}</span>
+              <span className="block origin-left whitespace-nowrap font-display text-base font-extrabold text-ocean-700 transition-transform duration-300 group-hover:scale-110 sm:text-xl">
                 {formatPrice(service.price)} {service.priceNote}
               </span>
             </p>
