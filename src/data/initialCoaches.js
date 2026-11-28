@@ -9,7 +9,7 @@ export const initialCoaches = [
     direction: 'Kattalar va professional sportchilar',
     bio: 'Kattalar va professional sportchilar uchun tezlik hamda texnika ustasi.',
     weeklyHours: 24,
-    image: '/images/coaches/farrux-rahimov.webp',
+    image: '/images/coaches/farrux-rahimov.jpg',
   },
   {
     id: 'dilnoza-karimova',
@@ -19,7 +19,7 @@ export const initialCoaches = [
     direction: 'Akvaaerobika, reabilitatsiya',
     bio: "Gidrokinezoterapiya, ayollar salomatligi va tiklanish mashg'ulotlari yetakchisi.",
     weeklyHours: 18,
-    image: '/images/coaches/dilnoza-karimova.webp',
+    image: '/images/coaches/dilnoza-karimova.jpg',
   },
   {
     id: 'sardor-yoldoshev',
@@ -29,7 +29,7 @@ export const initialCoaches = [
     direction: 'Bolalar suzish akademiyasi',
     bio: "Suvdan qo'rquvni yengish va 4 yoshdan boshlab bolalarga suzishni o'rgatish mutaxassisi.",
     weeklyHours: 22,
-    image: '/images/coaches/sardor-yoldoshev.webp',
+    image: '/images/coaches/sardor-yoldoshev.jpg',
   },
   {
     id: 'malika-alimova',
@@ -39,6 +39,6 @@ export const initialCoaches = [
     direction: 'Xavfsizlik, individual darslar',
     bio: "Suv xavfsizligi, nafas nazorati va suzishning individual ritmini qo'yish.",
     weeklyHours: 20,
-    image: '/images/coaches/malika-alimova.webp',
+    image: '/images/coaches/malika-alimova.jpg',
   },
 ]

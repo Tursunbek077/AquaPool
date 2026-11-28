@@ -11,7 +11,7 @@ export default function ServiceCard({ service }) {
     <Card padding="none" hoverable className="flex flex-col overflow-hidden">
       <div className="relative">
         <SmartImage
-          src={`/images/facilities/${service.id}.webp`}
+          src={`/images/facilities/${service.id}.jpg`}
           alt={service.title}
           className="h-44"
         />
