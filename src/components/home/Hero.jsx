@@ -61,7 +61,7 @@ export default function Hero() {
 
         <div className="relative">
           <SmartImage
-            src="/images/pool-hero.webp"
+            src="/images/pool-hero.jpg"
             alt="AquaPool olimpiya standartidagi yopiq basseyn"
             loading="eager"
             className="aspect-[5/4] rounded-2xl shadow-pop"
