@@ -11,7 +11,7 @@ const VARIANTS = {
 }
 
 const SIZES = {
-  sm: 'px-2 py-0.5 text-[11px]',
+  sm: 'px-2 py-0.5 text-xs sm:text-[11px]',
   md: 'px-2.5 py-1 text-xs',
 }
 

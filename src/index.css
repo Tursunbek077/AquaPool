@@ -9,6 +9,14 @@
 */
 @custom-variant hover (&:is(:hover, [data-active]));
 
+/* Telefonda kichik yozuvlar (text-xs) 12px o'rniga 13px: o'qish qulayroq. sm+ da Figma o'lchami. */
+@media (max-width: 639px) {
+  :root {
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: 1.25rem;
+  }
+}
+
 /*
   AquaPool dizayn tokenlari (Tailwind v4: @theme).
   Manba: TZ (Deep Navy #071F30, Ocean Blue #087E8B) va Figma skrinshotlaridan o'lchangan ranglar.

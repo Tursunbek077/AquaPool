@@ -91,7 +91,7 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
           </span>
           <Link
             to={`/jadval?murabbiy=${coach.id}#slotlar`}
-            className="inline-flex items-center gap-1 font-bold text-ocean-700 transition-colors hover:text-ocean-900"
+            className="-my-3.5 inline-flex items-center gap-1 py-3.5 font-bold text-ocean-700 transition-colors hover:text-ocean-900"
           >
             {linkLabel}
             {fx ? (

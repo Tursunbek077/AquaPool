@@ -45,13 +45,13 @@ function FooterColumn({ title, links }) {
   return (
     <div>
       <h3 className="font-display text-base font-bold">{title}</h3>
-      <ul className="mt-4 flex flex-col gap-2.5">
+      <ul className="mt-3 flex flex-col sm:mt-4 sm:gap-2.5">
         {links.map((link) => (
           <li key={link.label}>
             {/* Hoverda chiziq o'sib chiqadi va havola o'ngga siljiydi */}
             <Link
               to={link.to}
-              className="group/link inline-flex items-center text-sm text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700"
+              className="group/link inline-flex items-center py-3 text-sm text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700 sm:py-0"
             >
               <span
                 aria-hidden="true"
@@ -149,7 +149,7 @@ export default function Footer() {
                 key={label}
                 href="#"
                 aria-label={label}
-                className={`group/social relative flex size-9 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
+                className={`group/social relative flex size-11 items-center sm:size-9 justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
               >
                 <span
                   aria-hidden="true"
@@ -175,12 +175,12 @@ export default function Footer() {
               {siteInfo.address}
             </ContactItem>
             <ContactItem icon={CONTACTS[1].icon} anim={CONTACTS[1].anim}>
-              <a href={siteInfo.phoneHref} className="transition-colors hover:text-ocean-700">
+              <a href={siteInfo.phoneHref} className="-my-3 inline-block py-3 transition-colors hover:text-ocean-700">
                 {siteInfo.phone}
               </a>
             </ContactItem>
             <ContactItem icon={CONTACTS[2].icon} anim={CONTACTS[2].anim}>
-              <a href={`mailto:${siteInfo.email}`} className="transition-colors hover:text-ocean-700">
+              <a href={`mailto:${siteInfo.email}`} className="-my-3 inline-block py-3 transition-colors hover:text-ocean-700">
                 {siteInfo.email}
               </a>
             </ContactItem>
@@ -241,7 +241,7 @@ export default function Footer() {
               <Link
                 key={label}
                 to="/aloqa"
-                className="relative transition-colors hover:text-ocean-700 after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-ocean-600 after:transition-[width] after:duration-300 hover:after:w-full"
+                className="relative -my-3 py-3 transition-colors hover:text-ocean-700 after:absolute after:bottom-2.5 after:left-0 after:h-px after:w-0 after:bg-ocean-600 after:transition-[width] after:duration-300 hover:after:w-full"
               >
                 {label}
               </Link>

@@ -78,7 +78,7 @@ export default function ServicesPreview() {
         action={
           <Link
             to="/xizmatlar"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-ocean-700 transition-colors hover:text-ocean-900"
+            className="-my-3 inline-flex shrink-0 items-center gap-1.5 py-3 text-sm font-bold text-ocean-700 transition-colors hover:text-ocean-900 sm:my-0 sm:py-0"
           >
             Barcha xizmatlarni ko'rish <ArrowRight className="size-4" aria-hidden="true" />
           </Link>

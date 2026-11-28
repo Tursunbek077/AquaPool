@@ -83,7 +83,7 @@ export default function MobileCarousel({ children, className, label }) {
               onClick={() => goTo(index)}
               aria-label={`${index + 1}-karta`}
               aria-current={index === active ? 'true' : undefined}
-              className="grid h-11 w-8 place-items-center"
+              className="grid h-11 w-11 place-items-center"
             >
               <span
                 className={cn(

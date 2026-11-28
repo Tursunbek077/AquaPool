@@ -14,7 +14,7 @@ export default function StatsStrip() {
     <section aria-label="Markaz haqida raqamlar" className="pb-6 pt-6">
       <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-4 px-4 text-sm text-navy-700 sm:grid-cols-3 sm:px-8 lg:grid-cols-5">
         {STATS.map(({ icon: Icon, text, value }) => (
-          <li key={text} className="flex items-center gap-2">
+          <li key={text} className="flex items-center gap-2 max-sm:last:col-span-2">
             <Icon className="size-5 shrink-0 text-ocean-600" aria-hidden="true" />
             <span className="font-medium">
               {value && <strong className="font-bold text-navy-900">{value} </strong>}
