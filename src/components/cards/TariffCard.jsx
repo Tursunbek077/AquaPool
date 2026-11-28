@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, CircleCheck, CircleX, Star } from 'lucide-react'
 import { YEARLY_DISCOUNT } from '../../data/initialServices'
-import { createMagnetHandlers, createTiltHandlers } from '../../utils/cardEffects'
+import { createTiltHandlers } from '../../utils/cardEffects'
 import { cn } from '../../utils/cn'
 import { formatPrice } from '../../utils/formatters'
 import { Badge, Button, Card } from '../common'
@@ -10,7 +10,6 @@ import { AnimatedPrice, TariffBadgeFx, TariffFxLayers, TariffRing } from './Tari
 import { FX_THEMES } from './tariffFxThemes'
 
 const tilt = createTiltHandlers(8)
-const magnet = createMagnetHandlers(0.28)
 
 // A'zolik tarifi kartasi.
 // tone: "light" (oddiy), "featured" (bosh sahifadagi ajratilgan), "dark" (Narxlar sahifasidagi VIP)
@@ -27,9 +26,10 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
       ? 'group-hover:bg-clip-text group-hover:text-transparent group-hover:[background-image:linear-gradient(90deg,#78350f,#b45309,#d97706,#b45309,#78350f)] group-hover:[background-size:200%_100%] group-hover:motion-safe:animate-shimmer'
       : ''
 
+  // Strelka tugmaning o'ng chetida paydo bo'ladi: yozuv joyidan siljimaydi
   const arrow = (
     <ArrowRight
-      className="-ml-1.5 size-4 w-0 opacity-0 transition-all duration-300 group-hover:ml-0 group-hover:w-4 group-hover:opacity-100"
+      className="absolute right-4 size-4 -translate-x-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
       aria-hidden="true"
     />
   )
@@ -129,10 +129,14 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
           fullWidth
           className={cn(
             'mt-6',
-            fx && 'relative overflow-hidden group-hover:shadow-[0_8px_22px_rgb(8_126_139/0.4)]',
+            fx &&
+              `relative overflow-hidden ${
+                dark || tone === 'featured'
+                  ? 'group-hover:shadow-[0_8px_22px_rgb(8_126_139/0.4)]'
+                  : 'group-hover:shadow-md'
+              }`,
           )}
           rightIcon={fx ? arrow : undefined}
-          {...(fx ? magnet : {})}
         >
           {fx && (
             <span

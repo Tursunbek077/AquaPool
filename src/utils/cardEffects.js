@@ -28,22 +28,3 @@ export function createTiltHandlers(maxDeg = 9) {
 
   return { onPointerMove, onPointerLeave }
 }
-
-// Magnitli tugma: kursor tugma ustida yurganda tugma kursor tomonga biroz tortiladi.
-export function createMagnetHandlers(strength = 0.3) {
-  function onPointerMove(event) {
-    if (event.pointerType && event.pointerType !== 'mouse') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const node = event.currentTarget
-    const rect = node.getBoundingClientRect()
-    const dx = event.clientX - (rect.left + rect.width / 2)
-    const dy = event.clientY - (rect.top + rect.height / 2)
-    node.style.transform = `translate(${dx * strength}px, ${dy * strength}px)`
-  }
-
-  function onPointerLeave(event) {
-    event.currentTarget.style.transform = ''
-  }
-
-  return { onPointerMove, onPointerLeave }
-}
