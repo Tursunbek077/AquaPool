@@ -30,7 +30,8 @@ export default function Gallery() {
     <Section tone="aqua" compact>
       <div ref={viewRef} className="mb-6 flex items-end justify-between gap-4">
         <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Majmuamiz fotogalereyasi</h2>
-        <div className="flex gap-2">
+        {/* Strelkalar faqat planshet va kompyuterda; telefonda rasmlar barmoq bilan suriladi */}
+        <div className="hidden gap-2 sm:flex">
           <button type="button" onClick={() => scrollBy(-1)} aria-label="Oldingi rasmlar" className={ARROW}>
             <ChevronLeft
               className="size-5 transition-transform duration-200 group-hover/arrow:-translate-x-0.5"
