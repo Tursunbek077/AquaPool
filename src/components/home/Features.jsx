@@ -1,4 +1,5 @@
 import { CircleCheck, Funnel, Heater, Leaf, Medal, Pointer, Sparkle, Zap } from 'lucide-react'
+import { createTiltHandlers } from '../../utils/cardEffects'
 import { Card, Section, SectionHeading } from '../common'
 
 // "Nega aynan biz" kartalari. Har birining hover effekti o'z mavzusiga mos:
@@ -243,24 +244,7 @@ function Decor({ type }) {
   )
 }
 
-// Sichqoncha kartada yurganda: yorug'lik ortidan boradi, karta 3D egiladi.
-function handleMove(event) {
-  if (event.pointerType && event.pointerType !== 'mouse') return
-  const card = event.currentTarget
-  const rect = card.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  card.style.setProperty('--mx', `${x}px`)
-  card.style.setProperty('--my', `${y}px`)
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const rotateY = (x / rect.width - 0.5) * 9
-  const rotateX = (y / rect.height - 0.5) * -9
-  card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`
-}
-
-function handleLeave(event) {
-  event.currentTarget.style.transform = ''
-}
+const tilt = createTiltHandlers(9)
 
 export default function Features() {
   return (
@@ -274,8 +258,7 @@ export default function Features() {
         {FEATURES.map(({ key, icon: Icon, title, text, tag, tagIcon: TagIcon, ...style }) => (
           <Card
             key={key}
-            onPointerMove={handleMove}
-            onPointerLeave={handleLeave}
+            {...tilt}
             className={`group relative flex flex-col overflow-hidden p-6 transition-[translate,box-shadow,border-color,transform] duration-300 will-change-transform hover:shadow-pop motion-safe:hover:-translate-y-1.5 ${style.card}`}
           >
             <Decor type={key} />
