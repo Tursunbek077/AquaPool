@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, CircleCheck, CircleX, Star } from 'lucide-react'
 import { YEARLY_DISCOUNT } from '../../data/initialServices'
-import { createTiltHandlers } from '../../utils/cardEffects'
+import { createMagnetHandlers, createTiltHandlers } from '../../utils/cardEffects'
 import { cn } from '../../utils/cn'
 import { formatPrice } from '../../utils/formatters'
 import { Badge, Button, Card } from '../common'
-import { AnimatedPrice, TariffFxLayers, TariffRing } from './TariffFx'
+import { AnimatedPrice, TariffBadgeFx, TariffFxLayers, TariffRing } from './TariffFx'
 import { FX_THEMES } from './tariffFxThemes'
 
 const tilt = createTiltHandlers(8)
+const magnet = createMagnetHandlers(0.28)
 
 // A'zolik tarifi kartasi.
 // tone: "light" (oddiy), "featured" (bosh sahifadagi ajratilgan), "dark" (Narxlar sahifasidagi VIP)
@@ -65,23 +66,28 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
         <h3 className={cn('mt-1 text-2xl font-extrabold', dark && 'text-white')}>{tariff.name}</h3>
         <p className={cn('mt-1 text-sm', dark ? 'text-aqua-400' : 'text-navy-500')}>{tariff.description}</p>
 
-        <p className="mt-5 font-display text-3xl font-extrabold">
-          {fx ? (
-            <AnimatedPrice value={monthlyPrice} active={hovered} className={priceClass} />
-          ) : (
-            formatPrice(monthlyPrice)
-          )}{' '}
-          <span className={cn('whitespace-nowrap text-sm font-medium', dark ? 'text-aqua-400' : 'text-navy-500')}>
-            so'm / oy
-          </span>
-        </p>
-        <p className={cn('mt-1 text-xs', dark ? 'text-ocean-300' : 'text-navy-500')}>
-          {yearly
-            ? `Yiliga ${formatPrice(monthlyPrice * 12)} so'm (20% tejaysiz)`
-            : tariff.visits
-              ? 'oyiga bir kishi uchun'
-              : 'oylik cheksiz limit'}
-        </p>
+        <div className="mt-5 flex items-end justify-between gap-3">
+          <div>
+            <p className="font-display text-3xl font-extrabold">
+              {fx ? (
+                <AnimatedPrice value={monthlyPrice} active={hovered} className={priceClass} />
+              ) : (
+                formatPrice(monthlyPrice)
+              )}{' '}
+              <span className={cn('whitespace-nowrap text-sm font-medium', dark ? 'text-aqua-400' : 'text-navy-500')}>
+                so'm / oy
+              </span>
+            </p>
+            <p className={cn('mt-1 text-xs', dark ? 'text-ocean-300' : 'text-navy-500')}>
+              {yearly
+                ? `Yiliga ${formatPrice(monthlyPrice * 12)} so'm (20% tejaysiz)`
+                : tariff.visits
+                  ? 'oyiga bir kishi uchun'
+                  : 'oylik cheksiz limit'}
+            </p>
+          </div>
+          {fx && <TariffBadgeFx fx={fx} tariff={tariff} />}
+        </div>
 
         <ul
           className={cn(
@@ -121,9 +127,19 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
           to={`/kabinet/azolik?tarif=${tariff.id}`}
           variant={dark || tone === 'featured' ? 'primary' : 'soft'}
           fullWidth
-          className={cn('mt-6', fx && 'group-hover:shadow-[0_8px_22px_rgb(8_126_139/0.4)]')}
+          className={cn(
+            'mt-6',
+            fx && 'relative overflow-hidden group-hover:shadow-[0_8px_22px_rgb(8_126_139/0.4)]',
+          )}
           rightIcon={fx ? arrow : undefined}
+          {...(fx ? magnet : {})}
         >
+          {fx && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-0 group-hover:motion-safe:animate-sweep"
+            />
+          )}
           {dark ? "VIP a'zo bo'lish" : tone === 'featured' ? "A'zolikni rasmiylashtirish" : 'Tanlash'}
         </Button>
       </div>
