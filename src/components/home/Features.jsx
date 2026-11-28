@@ -254,7 +254,7 @@ export default function Features() {
         title="Mukammallik sari yaratilgan afzalliklarimiz"
         description="Salomatligingiz va unumdor mashg'ulotlaringiz uchun har bir detal chuqur o'ylangan va jahon standartlariga moslashtirilgan."
       />
-      <MobileCarousel label="Afzalliklar" className="sm:grid-cols-2 xl:grid-cols-4">
+      <MobileCarousel className="sm:grid-cols-2 xl:grid-cols-4">
         {FEATURES.map(({ key, icon: Icon, title, text, tag, tagIcon: TagIcon, ...style }) => (
           <Card
             key={key}
