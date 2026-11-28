@@ -24,8 +24,8 @@ export default function TariffsPreview() {
         {PREVIEW.map((tariff, index) => (
           <div
             key={tariff.id}
-            style={{ animationDelay: `${index * 160}ms` }}
-            className={inView ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0'}
+            style={{ animationDelay: `${index * 180}ms` }}
+            className={inView ? 'motion-safe:animate-rise-3d' : 'motion-safe:opacity-0'}
           >
             <TariffCard
               tariff={tariff}
