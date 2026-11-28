@@ -80,6 +80,7 @@
   --animate-stamp: stamp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
   --animate-speed: speed 0.9s linear infinite;
   --animate-star-pop: star-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-glow-pulse: glow-pulse 2.4s ease-out infinite;
 
   @keyframes fade-up {
     from {
@@ -432,6 +433,17 @@
     100% {
       scale: 1;
       rotate: 0deg;
+    }
+  }
+
+  /* Asosiy tugma atrofida nur halqasi kengayib so'nadi (e'tibor tortish) */
+  @keyframes glow-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(34 211 238 / 0.55);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 14px rgb(34 211 238 / 0);
     }
   }
 
