@@ -259,7 +259,7 @@ export default function Features() {
           <Card
             key={key}
             {...tilt}
-            className={`group relative flex flex-col overflow-hidden p-6 transition-[translate,box-shadow,border-color,transform] duration-300 will-change-transform hover:shadow-pop motion-safe:hover:-translate-y-1.5 ${style.card}`}
+            className={`group relative flex flex-col overflow-hidden p-5 transition-[translate,box-shadow,border-color,transform] duration-300 will-change-transform hover:shadow-pop motion-safe:hover:-translate-y-1.5 ${style.card}`}
           >
             <Decor type={key} />
             {/* Sichqoncha ortidan yuruvchi yorug'lik */}
@@ -268,11 +268,11 @@ export default function Features() {
               className={`pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${style.spot}`}
             />
             <span
-              className={`relative flex size-14 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600 transition-[background-color,color,box-shadow,scale] duration-300 group-hover:scale-110 ${style.iconBox}`}
+              className={`relative flex size-12 items-center justify-center rounded-xl sm:size-14 bg-aqua-200 text-ocean-600 transition-[background-color,color,box-shadow,scale] duration-300 group-hover:scale-110 ${style.iconBox}`}
             >
               <Icon className={`size-6 ${style.iconSvg}`} aria-hidden="true" />
             </span>
-            <h3 className="relative mt-4 text-xl font-bold leading-[1.5]">{title}</h3>
+            <h3 className="relative mt-3 text-lg font-bold leading-[1.5] sm:mt-4 sm:text-xl">{title}</h3>
             <p className="relative mt-2 flex-1 text-sm leading-5 text-navy-500">{text}</p>
             <p className="relative mt-4 flex items-center gap-1.5 text-xs font-bold text-ocean-700">
               {tag}

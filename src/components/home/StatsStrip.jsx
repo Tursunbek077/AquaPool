@@ -12,7 +12,7 @@ const STATS = [
 export default function StatsStrip() {
   return (
     <section aria-label="Markaz haqida raqamlar" className="pb-6 pt-6">
-      <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-4 px-4 text-sm text-navy-700 sm:grid-cols-3 sm:px-8 lg:grid-cols-5">
+      <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-3 px-4 text-[13px] text-navy-700 sm:text-sm sm:grid-cols-3 sm:px-8 lg:grid-cols-5">
         {STATS.map(({ icon: Icon, text, value }) => (
           <li key={text} className="flex items-center gap-2 max-sm:last:col-span-2">
             <Icon className="size-5 shrink-0 text-ocean-600" aria-hidden="true" />

@@ -51,7 +51,7 @@ function FooterColumn({ title, links }) {
             {/* Hoverda chiziq o'sib chiqadi va havola o'ngga siljiydi */}
             <Link
               to={link.to}
-              className="group/link inline-flex items-center py-3 text-sm text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700 sm:py-0"
+              className="group/link inline-flex items-center py-2 text-sm text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700 sm:py-0"
             >
               <span
                 aria-hidden="true"
@@ -149,7 +149,7 @@ export default function Footer() {
                 key={label}
                 href="#"
                 aria-label={label}
-                className={`group/social relative flex size-11 items-center sm:size-9 justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
+                className={`group/social relative flex size-10 items-center sm:size-9 justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
               >
                 <span
                   aria-hidden="true"

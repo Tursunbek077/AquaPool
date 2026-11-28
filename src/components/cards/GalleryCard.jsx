@@ -23,7 +23,7 @@ export default function GalleryCard({ photo, fx }) {
         <SmartImage
           src={photo.src}
           alt={photo.alt}
-          className="aspect-[3/4] w-full"
+          className="aspect-[4/5] w-full sm:aspect-[3/4]"
           imgClassName="transition-transform duration-700 ease-out [translate:calc(var(--rx,0)*-10px)_calc(var(--ry,0)*-6px)] group-hover:scale-[1.12]"
         />
 
