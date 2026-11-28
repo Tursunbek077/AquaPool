@@ -30,10 +30,11 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
         <SmartImage
           src={coach.image}
           alt={coach.name}
-          className="aspect-[5/4] rounded-xl sm:aspect-[4/5]"
+          className="aspect-[16/10] rounded-xl sm:aspect-[4/5]"
+          imgStyle={coach.imagePosition ? { objectPosition: coach.imagePosition } : undefined}
           imgClassName={
             fx
-              ? 'object-top transition-transform duration-500 ease-out [translate:calc(var(--rx,0)*-10px)_calc(var(--ry,0)*-6px)] group-hover:scale-[1.1]'
+              ? (coach.imagePosition ? '' : 'object-top ') + 'transition-transform duration-500 ease-out [translate:calc(var(--rx,0)*-10px)_calc(var(--ry,0)*-6px)] group-hover:scale-[1.1]'
               : undefined
           }
         />
@@ -55,8 +56,8 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
         />
       )}
 
-      <div className="relative flex flex-1 flex-col px-1 pb-1 pt-4">
-        <h3 className="relative text-lg font-bold sm:text-xl">
+      <div className="relative flex flex-1 flex-col px-1 pb-1 pt-3 sm:pt-4">
+        <h3 className="relative text-base font-bold sm:text-xl">
           {coach.name}
           {fx && (
             <span
@@ -65,14 +66,14 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
             />
           )}
         </h3>
-        <p className="mt-0.5 text-xs font-bold text-ocean-600">{coach.title}</p>
-        <p className="mt-2 text-sm leading-relaxed text-navy-500">{coach.bio}</p>
+        <p className="mt-0.5 text-[11px] font-bold text-ocean-600 sm:text-xs">{coach.title}</p>
+        <p className="mt-1.5 text-[13px] leading-snug text-navy-500 sm:mt-2 sm:text-sm sm:leading-relaxed">{coach.bio}</p>
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[11px] sm:gap-3 sm:pt-4 sm:text-xs">
           {/* Haftalik soat: hoverda shkala shu soatga mos to'ladi */}
           <span
             style={fx ? { '--fill': `${Math.min(100, (coach.weeklyHours / MAX_WEEKLY_HOURS) * 100)}%` } : undefined}
-            className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-lg bg-aqua-100 px-3 py-2 font-semibold"
+            className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-lg bg-aqua-100 px-2.5 py-1.5 font-semibold sm:px-3 sm:py-2"
           >
             {fx && (
               <span
@@ -87,11 +88,14 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
               )}
               aria-hidden="true"
             />
-            <span className="relative">Haftalik: {coach.weeklyHours} dars soati</span>
+            <span className="relative whitespace-nowrap">
+              <span className="sm:hidden">Haftalik: {coach.weeklyHours} soat</span>
+              <span className="hidden sm:inline">Haftalik: {coach.weeklyHours} dars soati</span>
+            </span>
           </span>
           <Link
             to={`/jadval?murabbiy=${coach.id}#slotlar`}
-            className="-my-3.5 inline-flex items-center gap-1 py-3.5 font-bold text-ocean-700 transition-colors hover:text-ocean-900"
+            className="-my-3.5 inline-flex shrink-0 items-center gap-1 whitespace-nowrap py-3.5 font-bold text-ocean-700 transition-colors hover:text-ocean-900"
           >
             {linkLabel}
             {fx ? (
