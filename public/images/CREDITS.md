@@ -7,11 +7,12 @@ bo'yicha olingan (https://www.pexels.com/license/): tijoriy foydalanish mumkin, 
 Sayt ishga tushirilishdan oldin ularni markazning haqiqiy xodimlari suratlari bilan almashtiring.
 Pexels litsenziyasi odamlarni mahsulot yoki xizmatni ma'qullayotgandek ko'rsatishni taqiqlaydi.
 
-`pool-hero.jpg` Figma dizaynidan olingan. Qolganlari Pexels:
+`pool-hero.jpg` Figma dizaynidan olingan (Narxlar sahifasida ishlatiladi). Qolganlari Pexels:
 https://www.pexels.com/photo/<ID>/
 
 | Fayl | Pexels ID |
 |---|---|
+| hero-swimmer.jpg (Bosh sahifa Hero) | 8688566 |
 | facilities/erkin-suzish.jpg | 13247447 |
 | facilities/bolalar-sport-guruhi.jpg | 12615996 |
 | facilities/individual-murabbiy.jpg | 35259240 |
