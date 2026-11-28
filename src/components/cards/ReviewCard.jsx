@@ -42,7 +42,7 @@ export default function ReviewCard({ review, fx }) {
           {/* Katta tirnoq belgisi: hoverda aylanib, rangga bo'yaladi */}
           <Quote
             aria-hidden="true"
-            className={`pointer-events-none absolute right-5 top-5 size-12 rotate-0 fill-current text-aqua-300 transition-[rotate,scale,color] duration-500 ease-out group-hover:rotate-[-12deg] group-hover:scale-125 ${theme.quote}`}
+            className={`pointer-events-none absolute right-5 top-5 size-12 rotate-0 fill-current text-aqua-300 transition-[rotate,scale,color,opacity] duration-500 ease-out group-hover:rotate-[-12deg] group-hover:scale-110 group-hover:opacity-40 ${theme.quote}`}
           />
         </>
       )}

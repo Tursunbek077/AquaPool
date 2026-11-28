@@ -8,8 +8,8 @@ import { REVIEW_THEMES } from './reviewFxThemes'
 // Animatsiyalar `motion-safe:` bilan: "harakatni kamaytirish" yoqilganda faqat rang va soya qoladi.
 
 const WAVE_PATH = 'M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0 Z'
-// Kardiogramma: tekis chiziq va ikki marta "urish", pathLength=100 bilan ishlatiladi
-const ECG_PATH = 'M0 10 H26 L31 10 L35 2 L40 18 L44 5 L47 10 H72 L77 10 L81 1 L86 19 L90 6 L93 10 H120'
+// Kardiogramma: tekis chiziq va ikki marta "urish" (karta pastki chetida, matn ustiga chiqmaydi), pathLength=100 bilan ishlatiladi
+const ECG_PATH = 'M0 6 H52 L62 6 L70 1.2 L80 10.8 L88 3 L94 6 H144 L154 6 L162 0.6 L172 11.4 L180 3.6 L186 6 H240'
 
 // Aylanuvchi rangli chegara nuri (karta orqasida)
 export function ReviewRing({ fx }) {
@@ -114,15 +114,15 @@ export function ReviewCardFx({ fx }) {
       ))}
       {/* Kardiogramma: sust chiziq ustida yorqin nur yuguradi */}
       <svg
-        viewBox="0 0 120 20"
-        className="absolute inset-x-0 bottom-2 h-12 w-full opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        viewBox="0 0 240 12"
+        className="absolute inset-x-0 bottom-1 h-6 w-full opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       >
-        <path d={ECG_PATH} pathLength="100" fill="none" strokeWidth="0.8" className="stroke-rose-200" />
+        <path d={ECG_PATH} pathLength="100" fill="none" strokeWidth="0.7" className="stroke-rose-200" />
         <path
           d={ECG_PATH}
           pathLength="100"
           fill="none"
-          strokeWidth="1.5"
+          strokeWidth="1.3"
           strokeLinecap="round"
           strokeDasharray="22 78"
           className="stroke-rose-500 [filter:drop-shadow(0_0_4px_rgb(244_63_94))] motion-safe:animate-trace"
