@@ -44,14 +44,14 @@ const WAVE_PATH = 'M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0 Z'
 function FooterColumn({ title, links }) {
   return (
     <div>
-      <h3 className="font-display text-base font-bold">{title}</h3>
-      <ul className="mt-3 flex flex-col sm:mt-4 sm:gap-2.5">
+      <h3 className="font-display text-sm font-bold sm:text-base">{title}</h3>
+      <ul className="mt-1.5 flex flex-col sm:mt-4 sm:gap-2.5">
         {links.map((link) => (
           <li key={link.label}>
             {/* Hoverda chiziq o'sib chiqadi va havola o'ngga siljiydi */}
             <Link
               to={link.to}
-              className="group/link inline-flex items-center py-2 text-sm text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700 sm:py-0"
+              className="group/link inline-flex items-center py-1.5 text-[13px] text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700 sm:py-0 sm:text-sm"
             >
               <span
                 aria-hidden="true"
@@ -70,10 +70,10 @@ function FooterColumn({ title, links }) {
 function ContactItem({ icon: Icon, anim, children }) {
   return (
     <li className="group/item flex items-start gap-2.5">
-      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-ocean-600 shadow-sm transition-[background-color,color,scale,box-shadow] duration-300 group-hover/item:scale-110 group-hover/item:bg-ocean-600 group-hover/item:text-white group-hover/item:shadow-md">
-        <Icon className={`size-3.5 ${anim}`} aria-hidden="true" />
+      <span className="grid size-6 shrink-0 place-items-center sm:size-7 rounded-full bg-white text-ocean-600 shadow-sm transition-[background-color,color,scale,box-shadow] duration-300 group-hover/item:scale-110 group-hover/item:bg-ocean-600 group-hover/item:text-white group-hover/item:shadow-md">
+        <Icon className={`size-3 sm:size-3.5 ${anim}`} aria-hidden="true" />
       </span>
-      <span className="pt-1">{children}</span>
+      <span className="pt-0.5 sm:pt-1">{children}</span>
     </li>
   )
 }
@@ -136,20 +136,20 @@ export default function Footer() {
           ))}
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-8 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-5 px-4 py-6 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div {...reveal(0, 'max-sm:col-span-2')}>
           {/* Logotip hoverda biroz kattalashadi, belgi qiyshayib yonadi */}
           <div className="inline-block origin-left transition-transform duration-300 hover:scale-105 [&>a>span:first-child]:transition-[rotate,box-shadow] [&>a>span:first-child]:duration-300 hover:[&>a>span:first-child]:-rotate-6 hover:[&>a>span:first-child]:shadow-[0_0_20px_rgb(8_126_139/0.5)]">
             <Logo />
           </div>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-navy-700">{siteInfo.tagline}</p>
-          <div className="mt-5 flex gap-2">
+          <p className="mt-2 max-w-xs text-[13px] leading-snug text-navy-700 sm:mt-4 sm:text-sm sm:leading-relaxed">{siteInfo.tagline}</p>
+          <div className="mt-3 flex gap-2 sm:mt-5">
             {SOCIALS.map(({ label, icon: Icon, hover, ring }) => (
               <a
                 key={label}
                 href="#"
                 aria-label={label}
-                className={`group/social relative flex size-10 items-center sm:size-9 justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
+                className={`group/social relative flex size-9 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
               >
                 <span
                   aria-hidden="true"
@@ -169,8 +169,8 @@ export default function Footer() {
         </div>
 
         <div {...reveal(3, 'max-sm:col-span-2')}>
-          <h3 className="font-display text-base font-bold">Aloqa va Yangiliklar</h3>
-          <ul className="mt-4 flex flex-col gap-2 text-sm text-navy-700">
+          <h3 className="font-display text-sm font-bold sm:text-base">Aloqa va Yangiliklar</h3>
+          <ul className="mt-2 flex flex-col gap-1.5 text-[13px] text-navy-700 sm:mt-4 sm:gap-2 sm:text-sm">
             <ContactItem icon={CONTACTS[0].icon} anim={CONTACTS[0].anim}>
               {siteInfo.address}
             </ContactItem>
@@ -189,7 +189,7 @@ export default function Footer() {
             </ContactItem>
           </ul>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-5">
+          <form onSubmit={handleSubmit} noValidate className="mt-3 sm:mt-5">
             <p className="text-xs font-bold text-navy-900">Maxsus takliflarga obuna bo'ling</p>
             <div className="mt-2 flex items-start gap-2">
               <Input
@@ -234,7 +234,7 @@ export default function Footer() {
       </div>
 
       <div className="relative border-t border-aqua-300">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1 px-4 py-4 text-xs text-navy-700 sm:flex-row sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-0.5 px-4 py-3 text-xs text-navy-700 sm:py-4 sm:flex-row sm:px-8">
           <p className="text-center sm:text-left">© {CURRENT_YEAR} AquaPool. Barcha huquqlar himoyalangan.</p>
           <div className="flex gap-5">
             {['Foydalanish shartlari', 'Maxfiylik'].map((label) => (
