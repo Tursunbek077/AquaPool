@@ -1,71 +1,150 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { CircleCheck, CircleX, Star } from 'lucide-react'
+import { ArrowRight, CircleCheck, CircleX, Star } from 'lucide-react'
 import { YEARLY_DISCOUNT } from '../../data/initialServices'
+import { createTiltHandlers } from '../../utils/cardEffects'
 import { cn } from '../../utils/cn'
 import { formatPrice } from '../../utils/formatters'
 import { Badge, Button, Card } from '../common'
+import { AnimatedPrice, TariffFxLayers, TariffRing } from './TariffFx'
+import { FX_THEMES } from './tariffFxThemes'
+
+const tilt = createTiltHandlers(8)
 
 // A'zolik tarifi kartasi.
 // tone: "light" (oddiy), "featured" (bosh sahifadagi ajratilgan), "dark" (Narxlar sahifasidagi VIP)
-export default function TariffCard({ tariff, billing = 'monthly', tone = 'light' }) {
+// fx: ixtiyoriy mavzuli hover/animatsiya effekti ("starter" | "vip" | "family"). Bermasangiz oddiy karta.
+export default function TariffCard({ tariff, billing = 'monthly', tone = 'light', fx }) {
   const dark = tone === 'dark'
   const yearly = billing === 'yearly'
   const monthlyPrice = yearly ? Math.round(tariff.monthlyPrice * (1 - YEARLY_DISCOUNT)) : tariff.monthlyPrice
+  const theme = fx ? FX_THEMES[fx] : null
+  const [hovered, setHovered] = useState(false)
 
-  return (
-    <Card tone={tone} padding="none" className={cn('relative flex flex-col p-6', dark && 'lg:-my-3 lg:py-9')}>
+  const priceClass =
+    fx === 'vip'
+      ? 'group-hover:bg-clip-text group-hover:text-transparent group-hover:[background-image:linear-gradient(90deg,#b45309,#f59e0b,#fde68a,#f59e0b,#b45309)] group-hover:[background-size:200%_100%] group-hover:motion-safe:animate-shimmer'
+      : ''
+
+  const arrow = (
+    <ArrowRight
+      className="-ml-1.5 size-4 w-0 opacity-0 transition-all duration-300 group-hover:ml-0 group-hover:w-4 group-hover:opacity-100"
+      aria-hidden="true"
+    />
+  )
+
+  const card = (
+    <Card
+      tone={tone}
+      padding="none"
+      className={cn(
+        'relative flex flex-col p-6',
+        dark && 'lg:-my-3 lg:py-9',
+        theme && `h-full transition-shadow duration-300 group-hover:border-transparent ${theme.shadow}`,
+      )}
+    >
       {tariff.popular && (
-        <Badge variant="ocean" className="absolute -top-3 left-1/2 -translate-x-1/2 shadow-sm">
-          <Star className="size-3" aria-hidden="true" />
-          ENG MASHHUR TARIF
-        </Badge>
+        <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2">
+          <Badge variant="ocean" className={cn('shadow-sm', theme && 'motion-safe:animate-float')}>
+            <Star className="size-3" aria-hidden="true" />
+            ENG MASHHUR TARIF
+          </Badge>
+        </span>
       )}
 
-      <p className={cn('text-xs font-bold uppercase tracking-widest', dark ? 'text-ocean-300' : 'text-ocean-600')}>
-        {tariff.label}
-      </p>
-      <h3 className={cn('mt-1 text-2xl font-extrabold', dark && 'text-white')}>{tariff.name}</h3>
-      <p className={cn('mt-1 text-sm', dark ? 'text-aqua-400' : 'text-navy-500')}>{tariff.description}</p>
+      {fx && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+          <TariffFxLayers fx={fx} />
+        </div>
+      )}
 
-      <p className="mt-5 font-display text-3xl font-extrabold">
-        {formatPrice(monthlyPrice)}{' '}
-        <span className={cn('whitespace-nowrap text-sm font-medium', dark ? 'text-aqua-400' : 'text-navy-500')}>
-          so'm / oy
-        </span>
-      </p>
-      <p className={cn('mt-1 text-xs', dark ? 'text-ocean-300' : 'text-navy-500')}>
-        {yearly
-          ? `Yiliga ${formatPrice(monthlyPrice * 12)} so'm (20% tejaysiz)`
-          : tariff.visits
-            ? 'oyiga bir kishi uchun'
-            : 'oylik cheksiz limit'}
-      </p>
+      <div className="relative flex flex-1 flex-col">
+        <p className={cn('text-xs font-bold uppercase tracking-widest', dark ? 'text-ocean-300' : 'text-ocean-600')}>
+          {tariff.label}
+        </p>
+        <h3 className={cn('mt-1 text-2xl font-extrabold', dark && 'text-white')}>{tariff.name}</h3>
+        <p className={cn('mt-1 text-sm', dark ? 'text-aqua-400' : 'text-navy-500')}>{tariff.description}</p>
 
-      <ul className={cn('mt-5 flex flex-1 flex-col gap-2.5 border-t pt-5 text-sm', dark ? 'border-navy-700' : 'border-aqua-300')}>
-        {tariff.features.map((feature) => (
-          <li
-            key={feature.text}
-            className={cn('flex items-start gap-2.5', !feature.included && 'text-navy-400 line-through decoration-1')}
-          >
-            {feature.included ? (
-              <CircleCheck className="mt-0.5 size-4 shrink-0 text-ocean-500" aria-hidden="true" />
-            ) : (
-              <CircleX className="mt-0.5 size-4 shrink-0 text-navy-400" aria-hidden="true" />
-            )}
-            <span>{feature.text}</span>
-          </li>
-        ))}
-      </ul>
+        <p className="mt-5 font-display text-3xl font-extrabold">
+          {fx ? (
+            <AnimatedPrice value={monthlyPrice} active={hovered} className={priceClass} />
+          ) : (
+            formatPrice(monthlyPrice)
+          )}{' '}
+          <span className={cn('whitespace-nowrap text-sm font-medium', dark ? 'text-aqua-400' : 'text-navy-500')}>
+            so'm / oy
+          </span>
+        </p>
+        <p className={cn('mt-1 text-xs', dark ? 'text-ocean-300' : 'text-navy-500')}>
+          {yearly
+            ? `Yiliga ${formatPrice(monthlyPrice * 12)} so'm (20% tejaysiz)`
+            : tariff.visits
+              ? 'oyiga bir kishi uchun'
+              : 'oylik cheksiz limit'}
+        </p>
 
-      <Button
-        as={Link}
-        to={`/kabinet/azolik?tarif=${tariff.id}`}
-        variant={dark || tone === 'featured' ? 'primary' : 'soft'}
-        fullWidth
-        className="mt-6"
-      >
-        {dark ? "VIP a'zo bo'lish" : tone === 'featured' ? "A'zolikni rasmiylashtirish" : 'Tanlash'}
-      </Button>
+        <ul
+          className={cn(
+            'mt-5 flex flex-1 flex-col gap-2.5 border-t pt-5 text-sm',
+            dark ? 'border-navy-700' : 'border-aqua-300',
+          )}
+        >
+          {tariff.features.map((feature, index) => (
+            <li
+              key={feature.text}
+              style={fx ? { transitionDelay: `${index * 50}ms` } : undefined}
+              className={cn(
+                'flex items-start gap-2.5',
+                fx && 'transition-transform duration-300 group-hover:translate-x-1.5',
+                !feature.included && 'text-navy-400 line-through decoration-1',
+              )}
+            >
+              {feature.included ? (
+                <CircleCheck
+                  style={fx ? { animationDelay: `${index * 90}ms` } : undefined}
+                  className={cn(
+                    'mt-0.5 size-4 shrink-0 text-ocean-500',
+                    fx && `transition-colors duration-300 group-hover:motion-safe:animate-hop ${theme.check}`,
+                  )}
+                  aria-hidden="true"
+                />
+              ) : (
+                <CircleX className="mt-0.5 size-4 shrink-0 text-navy-400" aria-hidden="true" />
+              )}
+              <span>{feature.text}</span>
+            </li>
+          ))}
+        </ul>
+
+        <Button
+          as={Link}
+          to={`/kabinet/azolik?tarif=${tariff.id}`}
+          variant={dark || tone === 'featured' ? 'primary' : 'soft'}
+          fullWidth
+          className={cn('mt-6', fx && 'group-hover:shadow-[0_8px_22px_rgb(8_126_139/0.4)]')}
+          rightIcon={fx ? arrow : undefined}
+        >
+          {dark ? "VIP a'zo bo'lish" : tone === 'featured' ? "A'zolikni rasmiylashtirish" : 'Tanlash'}
+        </Button>
+      </div>
     </Card>
+  )
+
+  if (!fx) return card
+
+  // Mavzuli rejim: tashqi o'ram egilish, ko'tarilish va aylanuvchi chegara uchun
+  return (
+    <div
+      {...tilt}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={(event) => {
+        tilt.onPointerLeave(event)
+        setHovered(false)
+      }}
+      className="group relative h-full rounded-2xl transition-[translate,transform] duration-300 will-change-transform motion-safe:hover:-translate-y-2"
+    >
+      <TariffRing fx={fx} />
+      {card}
+    </div>
   )
 }
