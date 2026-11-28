@@ -9,6 +9,7 @@ import { Section, SectionHeading } from '../common'
 const PREVIEWS = [
   {
     id: 'erkin-suzish',
+    fx: 'wave',
     badge: 'Erkin rejim',
     title: 'Erkin suzish',
     description: "O'z ritmingizda shug'ullanish uchun 60 yoki 90 daqiqalik qulay qatnov imkoniyati.",
@@ -21,6 +22,7 @@ const PREVIEWS = [
   },
   {
     id: 'bolalar-sport-guruhi',
+    fx: 'bubbles',
     badge: 'Akademiya',
     badgeTone: 'dark',
     title: 'Bolalar akademiyasi',
@@ -34,6 +36,7 @@ const PREVIEWS = [
   },
   {
     id: 'individual-murabbiy',
+    fx: 'focus',
     badge: 'Shaxsiy murabbiy',
     title: 'Individual darslar',
     description: 'Sizning shaxsiy maqsadingiz va jismoniy holatingizga moslashtirilgan 1-ga-1 darslar.',
@@ -46,6 +49,7 @@ const PREVIEWS = [
   },
   {
     id: 'akvaaerobika',
+    fx: 'pulse',
     badge: 'Maxsus soatlar',
     badgeTone: 'soft',
     title: 'Ayollar & Akvaaerobika',
