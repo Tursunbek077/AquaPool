@@ -1,36 +1,123 @@
 import { Link } from 'react-router'
-import { History } from 'lucide-react'
+import { ArrowRight, History } from 'lucide-react'
+import { createTiltHandlers } from '../../utils/cardEffects'
+import { cn } from '../../utils/cn'
 import { Badge, Card, SmartImage } from '../common'
+import { CoachPhotoFx, CoachRing } from './CoachFx'
+import { COACH_THEMES } from './coachFxThemes'
+
+const tilt = createTiltHandlers(8)
+
+// Haftalik soat shkalasi: shu qiymat to'liq (100%) hisoblanadi
+const MAX_WEEKLY_HOURS = 30
 
 // Murabbiy kartasi. "Darsga yozilish" tanlangan murabbiy bilan Jadval sahifasini ochadi.
-export default function CoachCard({ coach, variant = 'full' }) {
-  return (
-    <Card padding="sm" hoverable className="flex flex-col">
+// fx: ixtiyoriy mavzuli hover/animatsiya effekti ("license" | "wellness" | "champion"). Bermasangiz oddiy karta.
+export default function CoachCard({ coach, variant = 'full', fx }) {
+  const theme = fx ? COACH_THEMES[fx] : null
+  const linkLabel = variant === 'compact' ? "Jadvalni ko'rish" : 'Darsga yozilish'
+
+  const card = (
+    <Card
+      padding="sm"
+      hoverable={!fx}
+      className={cn(
+        'flex flex-col',
+        theme && `relative h-full transition-shadow duration-300 group-hover:border-transparent ${theme.shadow}`,
+      )}
+    >
       <div className="relative">
-        <SmartImage src={coach.image} alt={coach.name} className="aspect-[4/5] rounded-xl" />
+        <SmartImage
+          src={coach.image}
+          alt={coach.name}
+          className="aspect-[4/5] rounded-xl"
+          imgClassName={
+            fx
+              ? 'object-top transition-transform duration-500 ease-out [translate:calc(var(--rx,0)*-10px)_calc(var(--ry,0)*-6px)] group-hover:scale-[1.1]'
+              : undefined
+          }
+        />
+        {fx && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+            <CoachPhotoFx fx={fx} />
+          </div>
+        )}
         <Badge variant="dark" size="sm" className="absolute bottom-3 left-3 bg-navy-900/85 backdrop-blur">
           {coach.role}
         </Badge>
       </div>
 
-      <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
-        <h3 className="text-xl font-bold">{coach.name}</h3>
+      {/* Sichqoncha ortidan yuruvchi yorug'lik */}
+      {fx && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${theme.spot}`}
+        />
+      )}
+
+      <div className="relative flex flex-1 flex-col px-1 pb-1 pt-4">
+        <h3 className="relative text-xl font-bold">
+          {coach.name}
+          {fx && (
+            <span
+              aria-hidden="true"
+              className={`absolute -bottom-0.5 left-0 h-0.5 w-0 rounded-full transition-[width] duration-500 ease-out group-hover:w-16 ${theme.bar}`}
+            />
+          )}
+        </h3>
         <p className="mt-0.5 text-xs font-bold text-ocean-600">{coach.title}</p>
         <p className="mt-2 text-sm leading-relaxed text-navy-500">{coach.bio}</p>
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-aqua-100 px-3 py-2 font-semibold">
-            <History className="size-3.5 text-ocean-600" aria-hidden="true" />
-            Haftalik: {coach.weeklyHours} dars soati
+          {/* Haftalik soat: hoverda shkala shu soatga mos to'ladi */}
+          <span
+            style={fx ? { '--fill': `${Math.min(100, (coach.weeklyHours / MAX_WEEKLY_HOURS) * 100)}%` } : undefined}
+            className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-lg bg-aqua-100 px-3 py-2 font-semibold"
+          >
+            {fx && (
+              <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 left-0 w-0 transition-[width] duration-1000 ease-out group-hover:w-[var(--fill)] ${theme.fill}`}
+              />
+            )}
+            <History
+              className={cn(
+                'relative size-3.5 text-ocean-600 transition-colors duration-300',
+                theme && theme.accent,
+              )}
+              aria-hidden="true"
+            />
+            <span className="relative">Haftalik: {coach.weeklyHours} dars soati</span>
           </span>
           <Link
             to={`/jadval?murabbiy=${coach.id}#slotlar`}
-            className="font-bold text-ocean-700 transition-colors hover:text-ocean-900"
+            className="inline-flex items-center gap-1 font-bold text-ocean-700 transition-colors hover:text-ocean-900"
           >
-            {variant === 'compact' ? 'Jadvalni ko\'rish →' : 'Darsga yozilish →'}
+            {linkLabel}
+            {fx ? (
+              <ArrowRight
+                className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            ) : (
+              ' →'
+            )}
           </Link>
         </div>
       </div>
     </Card>
+  )
+
+  if (!fx) return card
+
+  // Mavzuli rejim: tashqi o'ram egilish, ko'tarilish va aylanuvchi chegara uchun
+  return (
+    <div
+      {...tilt}
+      className="group relative h-full rounded-2xl transition-[translate,transform] duration-300 will-change-transform motion-safe:hover:-translate-y-2"
+    >
+      <CoachRing fx={fx} />
+      {card}
+    </div>
   )
 }

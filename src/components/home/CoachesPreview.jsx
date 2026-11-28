@@ -1,10 +1,15 @@
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { initialCoaches } from '../../data/initialCoaches'
+import { useInView } from '../../hooks/useInView'
 import CoachCard from '../cards/CoachCard'
+import { FX_BY_COACH } from '../cards/coachFxThemes'
 import { Section, SectionHeading } from '../common'
 
 export default function CoachesPreview() {
+  // Bo'lim ekranga kirganda kartalar birin-ketin 3D ko'tarilib chiqadi (harakatni kamaytirish yoqilgan bo'lsa yo'q)
+  const [gridRef, inView] = useInView()
+
   return (
     <Section tone="soft" compact>
       <SectionHeading
@@ -18,9 +23,15 @@ export default function CoachesPreview() {
           </Link>
         }
       />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {initialCoaches.slice(0, 3).map((coach) => (
-          <CoachCard key={coach.id} coach={coach} variant="compact" />
+      <div ref={gridRef} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {initialCoaches.slice(0, 3).map((coach, index) => (
+          <div
+            key={coach.id}
+            style={{ animationDelay: `${index * 180}ms` }}
+            className={inView ? 'motion-safe:animate-rise-3d' : 'motion-safe:opacity-0'}
+          >
+            <CoachCard coach={coach} variant="compact" fx={FX_BY_COACH[coach.id]} />
+          </div>
         ))}
       </div>
     </Section>
