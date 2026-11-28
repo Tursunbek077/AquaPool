@@ -18,7 +18,7 @@ export default function ServicePreviewCard({ service, preview }) {
   return (
     <Card padding="none" hoverable className="flex flex-col overflow-hidden">
       <div className="relative">
-        <SmartImage src={`/images/facilities/${service.id}.webp`} alt={title} className="h-48" />
+        <SmartImage src={`/images/facilities/${service.id}.jpg`} alt={title} className="h-48" />
         <span
           className={cn(
             'absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold shadow-sm',

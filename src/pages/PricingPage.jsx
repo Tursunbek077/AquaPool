@@ -110,7 +110,7 @@ export default function PricingPage() {
         <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
           <div className="relative">
             <SmartImage
-              src="/images/facilities/olimpiya-hovuz.webp"
+              src="/images/pool-hero.jpg"
               alt="50 metrli olimpiya basseyni"
               className="h-72 rounded-2xl lg:h-full"
             />

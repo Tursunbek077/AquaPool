@@ -3,10 +3,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Section, SmartImage } from '../common'
 
 const PHOTOS = [
-  { src: '/images/facilities/gallery-1.webp', alt: 'Olimpiya basseyni' },
-  { src: '/images/facilities/gallery-2.webp', alt: 'Fin saunasi' },
-  { src: '/images/facilities/gallery-3.webp', alt: 'Trenajyor zali' },
-  { src: '/images/facilities/gallery-4.webp', alt: 'Fito-bar va dam olish hududi' },
+  { src: '/images/facilities/gallery-1.jpg', alt: 'Olimpiya basseyni' },
+  { src: '/images/facilities/gallery-2.jpg', alt: 'Fin saunasi' },
+  { src: '/images/facilities/gallery-3.jpg', alt: 'Trenajyor zali' },
+  { src: '/images/facilities/gallery-4.jpg', alt: 'Fito-bar va dam olish hududi' },
 ]
 
 // Fotogalereya karuseli: gorizontal aylanadi (scroll-snap), strelkalar bilan boshqariladi.
