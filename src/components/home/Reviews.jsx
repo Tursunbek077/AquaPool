@@ -7,7 +7,7 @@ export default function Reviews() {
   return (
     <Section tone="white" compact>
       <SectionHeading eyebrow="Mijozlarimiz e'tirofi" title="Haqiqiy tajribalar va iliq fikrlar" />
-      <MobileCarousel label="Mijozlar fikrlari" className="md:grid-cols-3">
+      <MobileCarousel className="md:grid-cols-3">
         {initialReviews.map((review) => (
           <ReviewCard key={review.id} review={review} fx={FX_BY_REVIEW[review.id]} />
         ))}

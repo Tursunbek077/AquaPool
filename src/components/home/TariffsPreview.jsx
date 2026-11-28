@@ -16,7 +16,7 @@ export default function TariffsPreview() {
         title="O'zingizga mos tarif rejasini tanlang"
         description="Barcha paketlarimiz tarkibida zamonaviy trenajyor zali va dush xonalari xizmati mavjud."
       />
-      <MobileCarousel label="Tariflar" className="lg:grid-cols-3" itemClassName="w-[86%]">
+      <MobileCarousel className="lg:grid-cols-3" itemClassName="w-[86%]">
         {PREVIEW.map((tariff) => (
           <TariffCard
             key={tariff.id}

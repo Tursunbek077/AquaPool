@@ -84,7 +84,7 @@ export default function ServicesPreview() {
           </Link>
         }
       />
-      <MobileCarousel label="Xizmatlar" className="sm:grid-cols-2 xl:grid-cols-4">
+      <MobileCarousel className="sm:grid-cols-2 xl:grid-cols-4">
         {FEATURED.map(({ preview, service }) => (
           <ServicePreviewCard key={service.id} service={service} preview={preview} />
         ))}

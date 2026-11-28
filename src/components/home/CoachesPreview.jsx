@@ -19,7 +19,7 @@ export default function CoachesPreview() {
           </Link>
         }
       />
-      <MobileCarousel label="Murabbiylar" className="sm:grid-cols-2 lg:grid-cols-3" itemClassName="w-[86%]">
+      <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-3" itemClassName="w-[86%]">
         {initialCoaches.slice(0, 3).map((coach) => (
           <CoachCard key={coach.id} coach={coach} variant="compact" fx={FX_BY_COACH[coach.id]} />
         ))}
