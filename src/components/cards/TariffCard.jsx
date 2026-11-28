@@ -39,7 +39,7 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
       tone={tone}
       padding="none"
       className={cn(
-        'relative flex flex-col p-5 sm:p-6',
+        'relative flex flex-col p-4 sm:p-6',
         dark && 'lg:-my-3 lg:py-9',
         theme && `h-full transition-shadow duration-300 group-hover:border-transparent ${theme.shadow}`,
       )}
@@ -60,25 +60,27 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
       )}
 
       <div className="relative flex flex-1 flex-col">
-        <p className={cn('text-xs font-bold uppercase tracking-widest', dark ? 'text-ocean-300' : 'text-ocean-600')}>
+        <p className={cn('text-[11px] font-bold uppercase tracking-widest sm:text-xs', dark ? 'text-ocean-300' : 'text-ocean-600')}>
           {tariff.label}
         </p>
-        <h3 className={cn('mt-1 text-xl font-extrabold sm:text-2xl', dark && 'text-white')}>{tariff.name}</h3>
-        <p className={cn('mt-1 text-sm', dark ? 'text-aqua-400' : 'text-navy-500')}>{tariff.description}</p>
+        <h3 className={cn('mt-0.5 text-lg font-extrabold sm:mt-1 sm:text-2xl', dark && 'text-white')}>{tariff.name}</h3>
+        <p className={cn('mt-1 pr-7 text-[13px] leading-[18px] sm:pr-0 sm:text-sm sm:leading-5', dark ? 'text-aqua-400' : 'text-navy-500')}>
+          {tariff.description}
+        </p>
 
-        <div className="mt-5 flex items-end justify-between gap-3">
+        <div className="mt-3 flex items-end justify-between gap-3 sm:mt-5">
           <div>
-            <p className="font-display text-2xl font-extrabold sm:text-3xl">
+            <p className="font-display text-xl font-extrabold sm:text-3xl">
               {fx ? (
                 <AnimatedPrice value={monthlyPrice} active={hovered} className={priceClass} />
               ) : (
                 formatPrice(monthlyPrice)
               )}{' '}
-              <span className={cn('whitespace-nowrap text-sm font-medium', dark ? 'text-aqua-400' : 'text-navy-500')}>
+              <span className={cn('whitespace-nowrap text-xs font-medium sm:text-sm', dark ? 'text-aqua-400' : 'text-navy-500')}>
                 so'm / oy
               </span>
             </p>
-            <p className={cn('mt-1 text-xs', dark ? 'text-ocean-300' : 'text-navy-500')}>
+            <p className={cn('mt-0.5 text-[11px] sm:mt-1 sm:text-xs', dark ? 'text-ocean-300' : 'text-navy-500')}>
               {yearly
                 ? `Yiliga ${formatPrice(monthlyPrice * 12)} so'm (20% tejaysiz)`
                 : tariff.visits
@@ -91,7 +93,7 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
 
         <ul
           className={cn(
-            'mt-4 flex flex-1 flex-col gap-2 border-t pt-4 text-sm sm:mt-5 sm:gap-2.5 sm:pt-5',
+            'mt-3 flex flex-1 flex-col gap-1.5 border-t pt-3 text-[13px] leading-[18px] sm:mt-5 sm:gap-2.5 sm:pt-5 sm:text-sm sm:leading-5',
             dark ? 'border-navy-700' : 'border-aqua-300',
           )}
         >
@@ -100,7 +102,7 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
               key={feature.text}
               style={fx ? { transitionDelay: `${index * 50}ms` } : undefined}
               className={cn(
-                'flex items-start gap-2.5',
+                'flex items-start gap-2 sm:gap-2.5',
                 fx && 'transition-transform duration-300 group-hover:translate-x-1.5',
                 !feature.included && 'text-navy-400 line-through decoration-1',
               )}
@@ -109,13 +111,13 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
                 <CircleCheck
                   style={fx ? { animationDelay: `${index * 90}ms` } : undefined}
                   className={cn(
-                    'mt-0.5 size-4 shrink-0 text-ocean-500',
+                    'mt-0.5 size-3.5 shrink-0 text-ocean-500 sm:size-4',
                     fx && `transition-colors duration-300 group-hover:motion-safe:animate-hop ${theme.check}`,
                   )}
                   aria-hidden="true"
                 />
               ) : (
-                <CircleX className="mt-0.5 size-4 shrink-0 text-navy-400" aria-hidden="true" />
+                <CircleX className="mt-0.5 size-3.5 shrink-0 text-navy-400 sm:size-4" aria-hidden="true" />
               )}
               <span>{feature.text}</span>
             </li>
@@ -128,7 +130,7 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
           variant={dark || tone === 'featured' ? 'primary' : 'soft'}
           fullWidth
           className={cn(
-            'mt-6',
+            'mt-4 sm:mt-6',
             fx &&
               `relative overflow-hidden ${
                 dark || tone === 'featured'

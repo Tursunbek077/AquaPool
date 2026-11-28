@@ -6,7 +6,8 @@ import { cn } from '../../utils/cn'
 // pastda nuqtalar), planshet va kompyuterda esa oddiy grid (`className` ga grid ustunlarini bering: "sm:grid-cols-2").
 // Kartalar ekranga kirganda birin-ketin 3D ko'tarilib chiqadi (harakatni kamaytirish yoqilgan bo'lsa yo'q).
 // Telefon uchun zaxira: tepa/pastdagi padding soya, ko'tarilish va chegara nuri kesilmasligi uchun kerak.
-export default function MobileCarousel({ children, className, label }) {
+// itemClassName: telefonda karta kengligi (matnli kartalar uchun kengroq, masalan 'w-[88%]')
+export default function MobileCarousel({ children, className, label, itemClassName = 'w-[78%]' }) {
   const items = Children.toArray(children)
   const trackRef = useRef(null)
   const [viewRef, inView] = useInView()
@@ -65,7 +66,8 @@ export default function MobileCarousel({ children, className, label }) {
             key={item.key ?? index}
             style={{ animationDelay: `${index * 160}ms` }}
             className={cn(
-              'w-[78%] shrink-0 snap-center sm:w-auto sm:shrink [&>*]:h-full',
+              'shrink-0 snap-center sm:w-auto sm:shrink [&>*]:h-full',
+              itemClassName,
               inView ? 'motion-safe:animate-rise-3d' : 'motion-safe:opacity-0',
             )}
           >
