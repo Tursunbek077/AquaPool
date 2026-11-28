@@ -12,7 +12,7 @@ const PHOTOS = [
 ]
 
 const ARROW =
-  'group/arrow flex size-11 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[color,background-color,scale,box-shadow] duration-200 hover:bg-ocean-600 hover:text-white hover:shadow-pop active:scale-90'
+  'group/arrow flex size-10 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[color,background-color,scale,box-shadow] duration-200 hover:bg-ocean-600 hover:text-white hover:shadow-pop active:scale-90'
 
 // Fotogalereya karuseli: gorizontal aylanadi (scroll-snap), strelkalar bilan boshqariladi.
 export default function Gallery() {
@@ -29,7 +29,7 @@ export default function Gallery() {
   return (
     <Section tone="aqua" compact>
       <div ref={viewRef} className="mb-6 flex items-end justify-between gap-4">
-        <h2 className="text-2xl font-extrabold tracking-tight">Majmuamiz fotogalereyasi</h2>
+        <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Majmuamiz fotogalereyasi</h2>
         <div className="flex gap-2">
           <button type="button" onClick={() => scrollBy(-1)} aria-label="Oldingi rasmlar" className={ARROW}>
             <ChevronLeft

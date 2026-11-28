@@ -26,13 +26,13 @@ export default function Hero() {
             </Badge>
           </div>
           <h1
-            className={`mt-4 text-[2rem] font-extrabold leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.5rem] ${RISE}`}
+            className={`mt-4 text-[1.75rem] font-extrabold leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.5rem] ${RISE}`}
             style={delay(100)}
           >
             Sog'lom hayot va suzish zavqi bir joyda — <span className="block text-ocean-600">AquaPool markazi</span>
           </h1>
           <p
-            className={`mt-4 max-w-[604px] text-base leading-7 text-navy-500 sm:text-lg ${RISE}`}
+            className={`mt-3 max-w-[604px] text-[15px] leading-6 text-navy-500 sm:mt-4 sm:text-lg sm:leading-7 ${RISE}`}
             style={delay(220)}
           >
             Zamonaviy 50 metrlik olimpiya standartidagi basseyn, xalqaro toifadagi murabbiylar va 5 bosqichli xavfsiz
@@ -99,15 +99,15 @@ export default function Hero() {
 
           {/* Figma: kartochka rasmdan chapga 24px va pastga 24px chiqib turadi */}
           <div
-            className={`absolute -bottom-6 left-4 w-[18.25rem] max-w-[calc(100%-2rem)] lg:-left-6 ${RISE}`}
+            className={`absolute -bottom-6 left-4 w-[16rem] max-w-[calc(100%-2rem)] sm:w-[18.25rem] lg:-left-6 ${RISE}`}
             style={delay(700)}
           >
-            <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-pop motion-safe:animate-float">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ocean-100 text-ocean-700">
+            <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-pop motion-safe:animate-float sm:gap-4 sm:p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ocean-100 text-ocean-700 sm:size-12">
                 <Trophy className="size-5" aria-hidden="true" />
               </span>
               <p className="text-xs leading-snug text-navy-500">
-                <span className="block font-display text-xl font-extrabold text-navy-900">5000+</span>
+                <span className="block font-display text-lg font-extrabold text-navy-900 sm:text-xl">5000+</span>
                 Yillik muvaffaqiyatli darslar va sertifikatlangan bitiruvchilar
               </p>
             </div>

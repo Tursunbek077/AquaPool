@@ -65,7 +65,7 @@ export default function MobileCarousel({ children, className, label }) {
             key={item.key ?? index}
             style={{ animationDelay: `${index * 160}ms` }}
             className={cn(
-              'w-[84%] shrink-0 snap-center sm:w-auto sm:shrink [&>*]:h-full',
+              'w-[78%] shrink-0 snap-center sm:w-auto sm:shrink [&>*]:h-full',
               inView ? 'motion-safe:animate-rise-3d' : 'motion-safe:opacity-0',
             )}
           >

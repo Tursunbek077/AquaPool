@@ -109,7 +109,7 @@ export default function Navbar() {
           aria-expanded={menuOpen}
           aria-controls="mobil-menyu"
           aria-label={menuOpen ? 'Menyuni yopish' : 'Menyuni ochish'}
-          className="grid size-11 place-items-center rounded-lg text-navy-900 transition-colors hover:bg-aqua-200 xl:hidden"
+          className="grid size-10 place-items-center rounded-lg text-navy-900 transition-colors hover:bg-aqua-200 xl:hidden"
         >
           {menuOpen ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
         </button>

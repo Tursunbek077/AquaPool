@@ -18,12 +18,12 @@ const VARIANTS = {
 
 const SIZES = {
   // xs: karta ichidagi kichik tugma; xl: Hero tugmalari (Figma: 48px balandlik)
-  // Telefonda bosish oson bo'lishi uchun xs/sm kamida 44px (h-11); sm+ da Figma o'lchami
-  xs: 'h-11 gap-1.5 px-4 text-xs sm:h-8',
-  sm: 'h-11 gap-1.5 px-3 text-sm sm:h-9',
-  md: 'h-11 gap-2 px-5 text-sm',
+  // Telefonda ixchamroq (36-40px), sm+ da Figma o'lchami
+  xs: 'h-9 gap-1.5 px-3.5 text-xs sm:h-8 sm:px-4',
+  sm: 'h-10 gap-1.5 px-3 text-sm sm:h-9',
+  md: 'h-10 gap-2 px-5 text-sm sm:h-11',
   lg: 'h-13 gap-2 px-7 text-base',
-  xl: 'h-12 gap-2 px-8 text-sm',
+  xl: 'h-11 gap-2 px-6 text-sm sm:h-12 sm:px-8',
 }
 
 // `as` orqali boshqa element berish mumkin (masalan, 2-bosqichda react-router Link).

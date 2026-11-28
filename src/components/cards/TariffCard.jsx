@@ -39,7 +39,7 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
       tone={tone}
       padding="none"
       className={cn(
-        'relative flex flex-col p-6',
+        'relative flex flex-col p-5 sm:p-6',
         dark && 'lg:-my-3 lg:py-9',
         theme && `h-full transition-shadow duration-300 group-hover:border-transparent ${theme.shadow}`,
       )}
@@ -63,12 +63,12 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
         <p className={cn('text-xs font-bold uppercase tracking-widest', dark ? 'text-ocean-300' : 'text-ocean-600')}>
           {tariff.label}
         </p>
-        <h3 className={cn('mt-1 text-2xl font-extrabold', dark && 'text-white')}>{tariff.name}</h3>
+        <h3 className={cn('mt-1 text-xl font-extrabold sm:text-2xl', dark && 'text-white')}>{tariff.name}</h3>
         <p className={cn('mt-1 text-sm', dark ? 'text-aqua-400' : 'text-navy-500')}>{tariff.description}</p>
 
         <div className="mt-5 flex items-end justify-between gap-3">
           <div>
-            <p className="font-display text-3xl font-extrabold">
+            <p className="font-display text-2xl font-extrabold sm:text-3xl">
               {fx ? (
                 <AnimatedPrice value={monthlyPrice} active={hovered} className={priceClass} />
               ) : (
@@ -91,7 +91,7 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
 
         <ul
           className={cn(
-            'mt-5 flex flex-1 flex-col gap-2.5 border-t pt-5 text-sm',
+            'mt-4 flex flex-1 flex-col gap-2 border-t pt-4 text-sm sm:mt-5 sm:gap-2.5 sm:pt-5',
             dark ? 'border-navy-700' : 'border-aqua-300',
           )}
         >

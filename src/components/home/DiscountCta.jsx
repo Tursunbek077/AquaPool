@@ -4,8 +4,9 @@ import { createTiltHandlers } from '../../utils/cardEffects'
 import { Badge, Section } from '../common'
 import CallbackForm from './CallbackForm'
 
-// Faqat --mx/--my (kursor ortidan yorug'lik) kerak, katta bannerni egmaymiz
-const spotlight = createTiltHandlers(0)
+// Faqat --mx/--my (kursor ortidan yorug'lik) kerak, katta bannerni egmaymiz.
+// `ref` (sensorli ekrandagi data-active kuzatuvchisi) olinmaydi: banner ref'i useInView uchun band.
+const { onPointerMove, onPointerLeave } = createTiltHandlers(0)
 
 const WAVE_PATH = 'M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0 Z'
 
@@ -31,8 +32,9 @@ export default function DiscountCta() {
     <Section tone="white" compact>
       <div
         ref={bannerRef}
-        {...spotlight}
-        className="group/banner relative isolate grid gap-8 overflow-hidden rounded-3xl bg-navy-900 p-6 text-white sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center"
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+        className="group/banner relative isolate grid gap-8 overflow-hidden rounded-3xl bg-navy-900 p-5 text-white sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center"
       >
         {/* Fon: suv ostidagi nur, pufakchalar, to'lqin, yaltirash va kursor ortidan yorug'lik */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -73,7 +75,7 @@ export default function DiscountCta() {
           </div>
           <h2
             style={delay(120)}
-            className={reveal('mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl')}
+            className={reveal('mt-3 text-2xl font-extrabold leading-tight text-white sm:mt-4 sm:text-4xl')}
           >
             Bugun birinchi mashg'ulotga yoziling va{' '}
             <span className="bg-gradient-to-r from-cyan-300 via-white to-cyan-300 bg-[length:200%_100%] bg-clip-text text-transparent motion-safe:animate-shimmer">

@@ -262,7 +262,7 @@ export default function ServicePreviewCard({ service, preview }) {
           <SmartImage
             src={`/images/facilities/${service.id}.jpg`}
             alt={title}
-            className="h-48"
+            className="h-36 sm:h-48"
             imgClassName={cn(IMG_BASE, IMG_ZOOM[fx])}
           />
           <div
@@ -298,7 +298,7 @@ export default function ServicePreviewCard({ service, preview }) {
         />
 
         <div className="relative flex flex-1 flex-col p-4">
-          <h3 className="relative text-xl font-bold leading-7">
+          <h3 className="relative text-lg font-bold leading-6 sm:text-xl sm:leading-7">
             {title}
             <span
               aria-hidden="true"
@@ -329,7 +329,7 @@ export default function ServicePreviewCard({ service, preview }) {
           <div className="mt-auto flex items-end justify-between gap-3 pt-4">
             <p>
               <span className="block text-xs text-navy-500">{priceLabel}</span>
-              <span className="block origin-left whitespace-nowrap font-display text-xl font-extrabold text-ocean-700 transition-transform duration-300 group-hover:scale-110">
+              <span className="block origin-left whitespace-nowrap font-display text-lg font-extrabold text-ocean-700 transition-transform sm:text-xl duration-300 group-hover:scale-110">
                 {formatPrice(service.price)} {service.priceNote}
               </span>
             </p>

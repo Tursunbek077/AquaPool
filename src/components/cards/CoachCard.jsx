@@ -30,7 +30,7 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
         <SmartImage
           src={coach.image}
           alt={coach.name}
-          className="aspect-[4/5] rounded-xl"
+          className="aspect-[5/4] rounded-xl sm:aspect-[4/5]"
           imgClassName={
             fx
               ? 'object-top transition-transform duration-500 ease-out [translate:calc(var(--rx,0)*-10px)_calc(var(--ry,0)*-6px)] group-hover:scale-[1.1]'
@@ -56,7 +56,7 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
       )}
 
       <div className="relative flex flex-1 flex-col px-1 pb-1 pt-4">
-        <h3 className="relative text-xl font-bold">
+        <h3 className="relative text-lg font-bold sm:text-xl">
           {coach.name}
           {fx && (
             <span

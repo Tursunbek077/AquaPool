@@ -6,7 +6,7 @@ export default function SectionHeading({ eyebrow, title, description, align = 'c
   return (
     <div
       className={cn(
-        'mb-10 flex flex-col gap-4',
+        'mb-6 flex flex-col gap-3 sm:mb-10 sm:gap-4',
         centered ? 'items-center text-center' : 'sm:flex-row sm:items-end sm:justify-between',
         className,
       )}
@@ -15,9 +15,9 @@ export default function SectionHeading({ eyebrow, title, description, align = 'c
         {eyebrow && (
           <p className="mb-1 text-xs font-bold uppercase tracking-widest text-ocean-600">{eyebrow}</p>
         )}
-        <h2 className="text-3xl font-extrabold leading-[1.2] tracking-tight sm:text-[2.5rem]">{title}</h2>
+        <h2 className="text-2xl font-extrabold leading-[1.2] tracking-tight sm:text-[2.5rem]">{title}</h2>
         {description && (
-          <p className={cn('mt-2 text-base text-navy-500', !centered && 'max-w-2xl')}>{description}</p>
+          <p className={cn('mt-2 text-sm text-navy-500 sm:text-base', !centered && 'max-w-2xl')}>{description}</p>
         )}
       </div>
       {action}

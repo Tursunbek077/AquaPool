@@ -38,7 +38,7 @@ export default function Input({
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
           className={cn(
-            'h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-navy-900 placeholder:text-navy-400',
+            'h-10 w-full rounded-lg border bg-white px-3.5 sm:h-11 text-sm text-navy-900 placeholder:text-navy-400',
             'transition-colors focus:border-ocean-600 focus:outline-none focus:ring-2 focus:ring-ocean-600/20',
             'disabled:cursor-not-allowed disabled:bg-aqua-100 disabled:text-navy-400',
             icon && 'pl-10',
