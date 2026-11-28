@@ -84,9 +84,9 @@ export default function Footer() {
   const [done, setDone] = useState(false)
   // Footer ekranga kirganda ustunlar ketma-ket chiqadi (harakatni kamaytirish yoqilgan bo'lsa yo'q)
   const [footerRef, inView] = useInView()
-  const reveal = (index) => ({
+  const reveal = (index, extra = '') => ({
     style: { animationDelay: `${index * 120}ms` },
-    className: inView ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0',
+    className: `${extra} ${inView ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0'}`,
   })
 
   function handleSubmit(event) {
@@ -131,13 +131,13 @@ export default function Footer() {
             <span
               key={left}
               style={{ left, width: size, height: size, '--dx': `${dx}px`, animationDelay: `${delay}s`, animationDuration: `${duration}s` }}
-              className="absolute -bottom-4 rounded-full border border-ocean-600/25 bg-white/50 opacity-0 motion-safe:animate-bubble"
+              className="absolute -bottom-4 hidden rounded-full border border-ocean-600/25 bg-white/50 opacity-0 sm:block motion-safe:animate-bubble"
             />
           ))}
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
-        <div {...reveal(0)}>
+      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-8 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+        <div {...reveal(0, 'max-sm:col-span-2')}>
           {/* Logotip hoverda biroz kattalashadi, belgi qiyshayib yonadi */}
           <div className="inline-block origin-left transition-transform duration-300 hover:scale-105 [&>a>span:first-child]:transition-[rotate,box-shadow] [&>a>span:first-child]:duration-300 hover:[&>a>span:first-child]:-rotate-6 hover:[&>a>span:first-child]:shadow-[0_0_20px_rgb(8_126_139/0.5)]">
             <Logo />
@@ -168,7 +168,7 @@ export default function Footer() {
           <FooterColumn title="Ma'lumotlar" links={footerInfo} />
         </div>
 
-        <div {...reveal(3)}>
+        <div {...reveal(3, 'max-sm:col-span-2')}>
           <h3 className="font-display text-base font-bold">Aloqa va Yangiliklar</h3>
           <ul className="mt-4 flex flex-col gap-2 text-sm text-navy-700">
             <ContactItem icon={CONTACTS[0].icon} anim={CONTACTS[0].anim}>
@@ -234,8 +234,8 @@ export default function Footer() {
       </div>
 
       <div className="relative border-t border-aqua-300">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-navy-700 sm:flex-row sm:px-8">
-          <p>© {CURRENT_YEAR} AquaPool. Barcha huquqlar himoyalangan.</p>
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1 px-4 py-4 text-xs text-navy-700 sm:flex-row sm:px-8">
+          <p className="text-center sm:text-left">© {CURRENT_YEAR} AquaPool. Barcha huquqlar himoyalangan.</p>
           <div className="flex gap-5">
             {['Foydalanish shartlari', 'Maxfiylik'].map((label) => (
               <Link
