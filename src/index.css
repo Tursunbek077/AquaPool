@@ -66,6 +66,10 @@
   --animate-wiggle: wiggle 1.5s ease-in-out infinite;
   --animate-beat: beat 1.3s ease-in-out infinite;
   --animate-hop: hop 0.9s ease-in-out infinite;
+  --animate-confetti: confetti 2.6s ease-in infinite;
+  --animate-eq: eq 0.9s ease-in-out infinite;
+  --animate-caustic: caustic 5s ease-in-out infinite;
+  --animate-orbit: orbit 2.8s linear infinite;
 
   @keyframes fade-up {
     from {
@@ -245,6 +249,54 @@
     100% {
       opacity: 0;
       translate: 0 290px;
+    }
+  }
+
+  /* Konfetti tepadan tushadi (--dx: yon tomonga og'ish) */
+  @keyframes confetti {
+    0% {
+      opacity: 0;
+      translate: 0 -24px;
+      rotate: 0deg;
+    }
+    12% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: var(--dx, 0px) 210px;
+      rotate: 520deg;
+    }
+  }
+
+  /* Ekvalayzer ustuni (ritm) */
+  @keyframes eq {
+    0%,
+    100% {
+      scale: 1 0.25;
+    }
+    50% {
+      scale: 1 1;
+    }
+  }
+
+  /* Suv ostidagi yorug' dog'lar sekin suzadi */
+  @keyframes caustic {
+    0%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+    50% {
+      translate: 70px 34px;
+      scale: 1.25;
+    }
+  }
+
+  /* Chegara bo'ylab aylanuvchi rangli nur */
+  @keyframes orbit {
+    to {
+      rotate: 360deg;
     }
   }
 
