@@ -1,5 +1,6 @@
 // Murabbiylar. Ism va unvonlar Figma "Jadval va Onlayn Bron" sahifasidan.
 // Rasmlar 3-bosqichda public/images/coaches/ ga qo'yiladi.
+// imagePosition: rasm qirqilganda (object-position) yuz ko'rinib turishi uchun markaz nuqtasi: 'x% y%'.
 export const initialCoaches = [
   {
     id: 'farrux-rahimov',
@@ -10,6 +11,7 @@ export const initialCoaches = [
     bio: 'Kattalar va professional sportchilar uchun tezlik hamda texnika ustasi.',
     weeklyHours: 24,
     image: '/images/coaches/farrux-rahimov.jpg',
+    imagePosition: '52% 30%',
   },
   {
     id: 'dilnoza-karimova',
@@ -20,6 +22,7 @@ export const initialCoaches = [
     bio: "Gidrokinezoterapiya, ayollar salomatligi va tiklanish mashg'ulotlari yetakchisi.",
     weeklyHours: 18,
     image: '/images/coaches/dilnoza-karimova.jpg',
+    imagePosition: '50% 8%',
   },
   {
     id: 'sardor-yoldoshev',
@@ -30,6 +33,7 @@ export const initialCoaches = [
     bio: "Suvdan qo'rquvni yengish va 4 yoshdan boshlab bolalarga suzishni o'rgatish mutaxassisi.",
     weeklyHours: 22,
     image: '/images/coaches/sardor-yoldoshev.jpg',
+    imagePosition: '40% 58%',
   },
   {
     id: 'malika-alimova',
@@ -40,5 +44,6 @@ export const initialCoaches = [
     bio: "Suv xavfsizligi, nafas nazorati va suzishning individual ritmini qo'yish.",
     weeklyHours: 20,
     image: '/images/coaches/malika-alimova.jpg',
+    imagePosition: '52% 8%',
   },
 ]
