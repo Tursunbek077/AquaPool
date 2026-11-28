@@ -2,6 +2,14 @@
 @import "tailwindcss";
 
 /*
+  Telefonda hover: Tailwind v4 `hover:` ni faqat sichqonchali qurilmada yoqadi, shuning uchun telefonda
+  hamma hover/group-hover effektlari o'chiq edi. Endi `hover:` va `group-hover:` quyidagilarda ham ishlaydi:
+   - :hover  - sichqoncha ustida yoki ekranga tegilganda;
+   - [data-active] - sensorli ekranda kartani ekran markaziga kelganda src/utils/cardEffects.js qo'yadi.
+*/
+@custom-variant hover (&:is(:hover, [data-active]));
+
+/*
   AquaPool dizayn tokenlari (Tailwind v4: @theme).
   Manba: TZ (Deep Navy #071F30, Ocean Blue #087E8B) va Figma skrinshotlaridan o'lchangan ranglar.
 */
