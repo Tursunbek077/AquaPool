@@ -8,6 +8,11 @@ const LIVE_STATS = [
   { icon: Flag, label: "10 ta ochiq yo'lak" },
 ]
 
+// Matn bloklari birin-ketin paydo bo'ladi. Animatsiya faqat `motion-safe:` bilan, ya'ni
+// foydalanuvchi "harakatni kamaytirish"ni yoqmagan bo'lsa ishlaydi.
+const RISE = 'motion-safe:animate-fade-up'
+const delay = (ms) => ({ animationDelay: `${ms}ms` })
+
 // Hero: Figma o'lchamlari. Matn ustuni 699px, rasm ustuni 493px (5:4), oralig'i 24px.
 // Fon (gradient) Hero, bron paneli va raqamlar chizig'i uchun umumiy, shuning uchun u HomePage da.
 export default function Hero() {
@@ -15,18 +20,26 @@ export default function Hero() {
     <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-8 lg:pb-0">
       <div className="grid items-center gap-10 lg:grid-cols-[699fr_493fr] lg:gap-6">
         <div className="min-w-0">
-          <Badge variant="ocean" dot className="whitespace-normal! text-left leading-snug">
-            TOSHKENTDAGI ENG ZAMONAVIY SPORT MAJMUASI
-          </Badge>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.5rem]">
+          <div className={RISE}>
+            <Badge variant="ocean" dot className="whitespace-normal! text-left leading-snug">
+              TOSHKENTDAGI ENG ZAMONAVIY SPORT MAJMUASI
+            </Badge>
+          </div>
+          <h1
+            className={`mt-4 text-4xl font-extrabold leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.5rem] ${RISE}`}
+            style={delay(100)}
+          >
             Sog'lom hayot va suzish zavqi bir joyda — <span className="block text-ocean-600">AquaPool markazi</span>
           </h1>
-          <p className="mt-4 max-w-[604px] text-base leading-7 text-navy-500 sm:text-lg">
+          <p
+            className={`mt-4 max-w-[604px] text-base leading-7 text-navy-500 sm:text-lg ${RISE}`}
+            style={delay(220)}
+          >
             Zamonaviy 50 metrlik olimpiya standartidagi basseyn, xalqaro toifadagi murabbiylar va 5 bosqichli xavfsiz
             suv tozalash tizimi bilan professional tajribani his eting.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-4">
+          <div className={`mt-6 flex flex-wrap gap-4 ${RISE}`} style={delay(340)}>
             <Button
               as={Link}
               to="/jadval"
@@ -46,7 +59,7 @@ export default function Hero() {
             </Button>
           </div>
 
-          <ul className="mt-6 flex flex-wrap gap-3 text-xs font-medium text-navy-700">
+          <ul className={`mt-6 flex flex-wrap gap-3 text-xs font-medium text-navy-700 ${RISE}`} style={delay(460)}>
             {LIVE_STATS.map(({ icon: Icon, label }) => (
               <li
                 key={label}
@@ -59,22 +72,39 @@ export default function Hero() {
           </ul>
         </div>
 
-        <div className="relative">
-          <SmartImage
-            src="/images/pool-hero.jpg"
-            alt="AquaPool olimpiya standartidagi yopiq basseyn"
-            loading="eager"
-            className="aspect-[5/4] rounded-2xl shadow-pop"
-          />
+        <div className="relative motion-safe:animate-hero-in" style={delay(150)}>
+          {/* Rasm sekin yaqinlashadi, ustidan vaqti-vaqti bilan suv yaltirashi o'tadi */}
+          <div className="relative overflow-hidden rounded-2xl shadow-pop">
+            <SmartImage
+              src="/images/hero-swimmer.jpg"
+              alt="Suv ostida erkin uslubda suzayotgan suzuvchi"
+              loading="eager"
+              className="aspect-[5/4]"
+              imgClassName="object-[center_62%] motion-safe:animate-ken-burns"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/35 via-transparent to-transparent"
+            />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="absolute inset-y-0 -left-1/3 w-1/4 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/30 to-transparent motion-safe:animate-shine" />
+            </div>
+          </div>
+
           {/* Figma: kartochka rasmdan chapga 24px va pastga 24px chiqib turadi */}
-          <div className="absolute -bottom-6 left-4 flex w-[18.25rem] max-w-[calc(100%-2rem)] items-center gap-4 rounded-2xl bg-white p-4 shadow-pop lg:-left-6">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ocean-100 text-ocean-700">
-              <Trophy className="size-5" aria-hidden="true" />
-            </span>
-            <p className="text-xs leading-snug text-navy-500">
-              <span className="block font-display text-xl font-extrabold text-navy-900">5000+</span>
-              Yillik muvaffaqiyatli darslar va sertifikatlangan bitiruvchilar
-            </p>
+          <div
+            className={`absolute -bottom-6 left-4 w-[18.25rem] max-w-[calc(100%-2rem)] lg:-left-6 ${RISE}`}
+            style={delay(700)}
+          >
+            <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-pop motion-safe:animate-float">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ocean-100 text-ocean-700">
+                <Trophy className="size-5" aria-hidden="true" />
+              </span>
+              <p className="text-xs leading-snug text-navy-500">
+                <span className="block font-display text-xl font-extrabold text-navy-900">5000+</span>
+                Yillik muvaffaqiyatli darslar va sertifikatlangan bitiruvchilar
+              </p>
+            </div>
           </div>
         </div>
       </div>
