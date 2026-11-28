@@ -1,20 +1,45 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Camera, Clock, Globe, Mail, MapPin, Phone, Play, Send } from 'lucide-react'
+import { Camera, CheckCircle2, Clock, Globe, Mail, MapPin, Phone, Play, Send } from 'lucide-react'
 import { footerInfo, footerServices } from '../../data/navigation'
 import { siteInfo } from '../../data/siteInfo'
+import { useInView } from '../../hooks/useInView'
 import { Button, Input } from '../common'
 import Logo from './Logo'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CURRENT_YEAR = new Date().getFullYear()
 
+// hover: tarmoq rangi, ring: kengayuvchi halqa rangi
 const SOCIALS = [
-  { label: 'Telegram', icon: Send },
-  { label: 'Instagram', icon: Camera },
-  { label: 'Veb-sayt', icon: Globe },
-  { label: 'YouTube', icon: Play },
+  { label: 'Telegram', icon: Send, hover: 'hover:bg-sky-500', ring: 'border-sky-500' },
+  {
+    label: 'Instagram',
+    icon: Camera,
+    hover: 'hover:bg-gradient-to-br hover:from-fuchsia-500 hover:via-rose-500 hover:to-amber-400',
+    ring: 'border-rose-500',
+  },
+  { label: 'Veb-sayt', icon: Globe, hover: 'hover:bg-ocean-600', ring: 'border-ocean-600' },
+  { label: 'YouTube', icon: Play, hover: 'hover:bg-red-600', ring: 'border-red-600' },
 ]
+
+// anim: ikonka hoverda qanday "jonlanadi"
+const CONTACTS = [
+  { icon: MapPin, anim: 'group-hover/item:motion-safe:animate-hop' },
+  { icon: Phone, anim: 'group-hover/item:motion-safe:animate-wiggle' },
+  { icon: Mail, anim: 'group-hover/item:motion-safe:animate-hop' },
+  { icon: Clock, anim: 'group-hover/item:motion-safe:animate-wiggle' },
+]
+
+const BUBBLES = [
+  { left: '6%', size: 10, dx: 8, delay: 0, duration: 9 },
+  { left: '24%', size: 14, dx: -10, delay: 3, duration: 11 },
+  { left: '47%', size: 8, dx: 6, delay: 5.5, duration: 8 },
+  { left: '71%', size: 12, dx: -8, delay: 1.5, duration: 10 },
+  { left: '90%', size: 16, dx: 10, delay: 4, duration: 12 },
+]
+
+const WAVE_PATH = 'M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0 Z'
 
 function FooterColumn({ title, links }) {
   return (
@@ -23,7 +48,15 @@ function FooterColumn({ title, links }) {
       <ul className="mt-4 flex flex-col gap-2.5">
         {links.map((link) => (
           <li key={link.label}>
-            <Link to={link.to} className="text-sm text-navy-700 transition-colors hover:text-ocean-700">
+            {/* Hoverda chiziq o'sib chiqadi va havola o'ngga siljiydi */}
+            <Link
+              to={link.to}
+              className="group/link inline-flex items-center text-sm text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700"
+            >
+              <span
+                aria-hidden="true"
+                className="h-0.5 w-0 rounded-full bg-ocean-600 transition-[width,margin] duration-300 group-hover/link:mr-2 group-hover/link:w-3"
+              />
               {link.label}
             </Link>
           </li>
@@ -33,10 +66,28 @@ function FooterColumn({ title, links }) {
   )
 }
 
+// Aloqa qatori: ikonka doirasi hoverda to'ladi va "jonlanadi"
+function ContactItem({ icon: Icon, anim, children }) {
+  return (
+    <li className="group/item flex items-start gap-2.5">
+      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-ocean-600 shadow-sm transition-[background-color,color,scale,box-shadow] duration-300 group-hover/item:scale-110 group-hover/item:bg-ocean-600 group-hover/item:text-white group-hover/item:shadow-md">
+        <Icon className={`size-3.5 ${anim}`} aria-hidden="true" />
+      </span>
+      <span className="pt-1">{children}</span>
+    </li>
+  )
+}
+
 export default function Footer() {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  // Footer ekranga kirganda ustunlar ketma-ket chiqadi (harakatni kamaytirish yoqilgan bo'lsa yo'q)
+  const [footerRef, inView] = useInView()
+  const reveal = (index) => ({
+    style: { animationDelay: `${index * 120}ms` },
+    className: inView ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0',
+  })
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -52,51 +103,90 @@ export default function Footer() {
   }
 
   return (
-    <footer className="border-t border-aqua-300 bg-aqua-100">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
-        <div>
-          <Logo />
+    <footer ref={footerRef} className="relative overflow-hidden border-t border-aqua-300 bg-aqua-100">
+      {/* Fon: tepada ikki qavat sekin oqayotgan to'lqin va pastdan ko'tariladigan pufakchalar */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-x-0 top-0 h-8 overflow-hidden">
+          <svg
+            viewBox="0 0 120 12"
+            preserveAspectRatio="none"
+            fill="currentColor"
+            style={{ animationDuration: '16s' }}
+            className="absolute top-0 h-8 w-[200%] rotate-180 text-aqua-200 motion-safe:animate-wave"
+          >
+            <path d={WAVE_PATH} />
+          </svg>
+          <svg
+            viewBox="0 0 120 12"
+            preserveAspectRatio="none"
+            fill="currentColor"
+            style={{ animationDuration: '24s', animationDirection: 'reverse' }}
+            className="absolute top-0 h-6 w-[200%] rotate-180 text-ocean-600/10 motion-safe:animate-wave"
+          >
+            <path d={WAVE_PATH} />
+          </svg>
+        </div>
+        {inView &&
+          BUBBLES.map(({ left, size, dx, delay, duration }) => (
+            <span
+              key={left}
+              style={{ left, width: size, height: size, '--dx': `${dx}px`, animationDelay: `${delay}s`, animationDuration: `${duration}s` }}
+              className="absolute -bottom-4 rounded-full border border-ocean-600/25 bg-white/50 opacity-0 motion-safe:animate-bubble"
+            />
+          ))}
+      </div>
+
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+        <div {...reveal(0)}>
+          {/* Logotip hoverda biroz kattalashadi, belgi qiyshayib yonadi */}
+          <div className="inline-block origin-left transition-transform duration-300 hover:scale-105 [&>a>span:first-child]:transition-[rotate,box-shadow] [&>a>span:first-child]:duration-300 hover:[&>a>span:first-child]:-rotate-6 hover:[&>a>span:first-child]:shadow-[0_0_20px_rgb(8_126_139/0.5)]">
+            <Logo />
+          </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-navy-700">{siteInfo.tagline}</p>
           <div className="mt-5 flex gap-2">
-            {SOCIALS.map(({ label, icon: Icon }) => (
+            {SOCIALS.map(({ label, icon: Icon, hover, ring }) => (
               <a
                 key={label}
                 href="#"
                 aria-label={label}
-                className="flex size-9 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-colors hover:bg-ocean-600 hover:text-white"
+                className={`group/social relative flex size-9 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
               >
-                <Icon className="size-4" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-0 rounded-full border-2 opacity-0 group-hover/social:motion-safe:animate-ripple ${ring}`}
+                />
+                <Icon className="relative size-4 group-hover/social:motion-safe:animate-wiggle" aria-hidden="true" />
               </a>
             ))}
           </div>
         </div>
 
-        <FooterColumn title="Xizmatlar" links={footerServices} />
-        <FooterColumn title="Ma'lumotlar" links={footerInfo} />
+        <div {...reveal(1)}>
+          <FooterColumn title="Xizmatlar" links={footerServices} />
+        </div>
+        <div {...reveal(2)}>
+          <FooterColumn title="Ma'lumotlar" links={footerInfo} />
+        </div>
 
-        <div>
+        <div {...reveal(3)}>
           <h3 className="font-display text-base font-bold">Aloqa va Yangiliklar</h3>
-          <ul className="mt-4 flex flex-col gap-2.5 text-sm text-navy-700">
-            <li className="flex gap-2">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
+          <ul className="mt-4 flex flex-col gap-2 text-sm text-navy-700">
+            <ContactItem icon={CONTACTS[0].icon} anim={CONTACTS[0].anim}>
               {siteInfo.address}
-            </li>
-            <li className="flex gap-2">
-              <Phone className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
+            </ContactItem>
+            <ContactItem icon={CONTACTS[1].icon} anim={CONTACTS[1].anim}>
               <a href={siteInfo.phoneHref} className="transition-colors hover:text-ocean-700">
                 {siteInfo.phone}
               </a>
-            </li>
-            <li className="flex gap-2">
-              <Mail className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
+            </ContactItem>
+            <ContactItem icon={CONTACTS[2].icon} anim={CONTACTS[2].anim}>
               <a href={`mailto:${siteInfo.email}`} className="transition-colors hover:text-ocean-700">
                 {siteInfo.email}
               </a>
-            </li>
-            <li className="flex gap-2">
-              <Clock className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
+            </ContactItem>
+            <ContactItem icon={CONTACTS[3].icon} anim={CONTACTS[3].anim}>
               {siteInfo.workHours}
-            </li>
+            </ContactItem>
           </ul>
 
           <form onSubmit={handleSubmit} noValidate className="mt-5">
@@ -111,11 +201,31 @@ export default function Footer() {
                 onChange={(e) => setEmail(e.target.value)}
                 error={error}
                 className="flex-1"
+                inputClassName="focus:shadow-[0_0_0_4px_rgb(8_126_139/0.15)]"
               />
-              <Button type="submit">Yuborish</Button>
+              <Button
+                type="submit"
+                className="group/btn relative overflow-hidden active:not-disabled:scale-95"
+                rightIcon={
+                  <Send
+                    className="size-3.5 transition-transform duration-300 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                }
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/btn:motion-safe:animate-sweep"
+                />
+                <span className="relative">Yuborish</span>
+              </Button>
             </div>
             {done && (
-              <p role="status" className="mt-2 text-xs font-semibold text-success-600">
+              <p role="status" className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-success-600">
+                <span aria-hidden="true" className="relative inline-flex shrink-0">
+                  <span className="absolute inset-0 rounded-full border-2 border-success-600 motion-safe:animate-ripple" />
+                  <CheckCircle2 className="relative size-4 motion-safe:animate-pop-in" />
+                </span>
                 Rahmat! Obunangiz qabul qilindi.
               </p>
             )}
@@ -123,16 +233,19 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-aqua-300">
+      <div className="relative border-t border-aqua-300">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-navy-700 sm:flex-row sm:px-8">
           <p>© {CURRENT_YEAR} AquaPool. Barcha huquqlar himoyalangan.</p>
           <div className="flex gap-5">
-            <Link to="/aloqa" className="transition-colors hover:text-ocean-700">
-              Foydalanish shartlari
-            </Link>
-            <Link to="/aloqa" className="transition-colors hover:text-ocean-700">
-              Maxfiylik
-            </Link>
+            {['Foydalanish shartlari', 'Maxfiylik'].map((label) => (
+              <Link
+                key={label}
+                to="/aloqa"
+                className="relative transition-colors hover:text-ocean-700 after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-ocean-600 after:transition-[width] after:duration-300 hover:after:w-full"
+              >
+                {label}
+              </Link>
+            ))}
           </div>
         </div>
       </div>
