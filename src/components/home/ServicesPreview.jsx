@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { Activity, ArrowRight, Clock, GraduationCap, Lock, ShieldCheck, Timer, User, Users } from 'lucide-react'
 import { initialServices } from '../../data/initialServices'
 import ServicePreviewCard from '../cards/ServicePreviewCard'
-import { Section, SectionHeading } from '../common'
+import { MobileCarousel, Section, SectionHeading } from '../common'
 
 // Bosh sahifa kartalarining matnlari Figma'dan. Narx (price) esa initialServices dan olinadi,
 // shunda Xizmatlar va Narxlar sahifalari bilan bir xil qoladi.
@@ -84,11 +84,11 @@ export default function ServicesPreview() {
           </Link>
         }
       />
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <MobileCarousel label="Xizmatlar" className="sm:grid-cols-2 xl:grid-cols-4">
         {FEATURED.map(({ preview, service }) => (
           <ServicePreviewCard key={service.id} service={service} preview={preview} />
         ))}
-      </div>
+      </MobileCarousel>
     </Section>
   )
 }

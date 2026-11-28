@@ -1,6 +1,6 @@
 import { CircleCheck, Funnel, Heater, Leaf, Medal, Pointer, Sparkle, Zap } from 'lucide-react'
 import { createTiltHandlers } from '../../utils/cardEffects'
-import { Card, Section, SectionHeading } from '../common'
+import { Card, MobileCarousel, Section, SectionHeading } from '../common'
 
 // "Nega aynan biz" kartalari. Har birining hover effekti o'z mavzusiga mos:
 //  - Tozalash: to'lqinli suv kartani pastdan to'ldiradi, pufakchalar va tomchilar
@@ -254,7 +254,7 @@ export default function Features() {
         title="Mukammallik sari yaratilgan afzalliklarimiz"
         description="Salomatligingiz va unumdor mashg'ulotlaringiz uchun har bir detal chuqur o'ylangan va jahon standartlariga moslashtirilgan."
       />
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <MobileCarousel label="Afzalliklar" className="sm:grid-cols-2 xl:grid-cols-4">
         {FEATURES.map(({ key, icon: Icon, title, text, tag, tagIcon: TagIcon, ...style }) => (
           <Card
             key={key}
@@ -283,7 +283,7 @@ export default function Features() {
             </p>
           </Card>
         ))}
-      </div>
+      </MobileCarousel>
     </Section>
   )
 }
