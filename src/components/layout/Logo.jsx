@@ -9,7 +9,7 @@ export default function Logo({ tone = 'light', className, onClick }) {
       to="/"
       onClick={onClick}
       aria-label="AquaPool, bosh sahifa"
-      className={cn('inline-flex items-center gap-2.5', className)}
+      className={cn('inline-flex min-h-11 items-center gap-2.5', className)}
     >
       <span className="flex size-9 items-center justify-center rounded-xl bg-ocean-600 text-white">
         <Waves className="size-5" aria-hidden="true" />

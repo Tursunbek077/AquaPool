@@ -17,7 +17,7 @@ const delay = (ms) => ({ animationDelay: `${ms}ms` })
 // Fon (gradient) Hero, bron paneli va raqamlar chizig'i uchun umumiy, shuning uchun u HomePage da.
 export default function Hero() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-8 lg:pb-0">
+    <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-8 sm:pt-10 lg:pb-0">
       <div className="grid items-center gap-10 lg:grid-cols-[699fr_493fr] lg:gap-6">
         <div className="min-w-0">
           <div className={RISE}>
@@ -26,7 +26,7 @@ export default function Hero() {
             </Badge>
           </div>
           <h1
-            className={`mt-4 text-4xl font-extrabold leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.5rem] ${RISE}`}
+            className={`mt-4 text-[2rem] font-extrabold leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.5rem] ${RISE}`}
             style={delay(100)}
           >
             Sog'lom hayot va suzish zavqi bir joyda — <span className="block text-ocean-600">AquaPool markazi</span>
@@ -39,11 +39,12 @@ export default function Hero() {
             suv tozalash tizimi bilan professional tajribani his eting.
           </p>
 
-          <div className={`mt-6 flex flex-wrap gap-4 ${RISE}`} style={delay(340)}>
+          <div className={`mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 ${RISE}`} style={delay(340)}>
             <Button
               as={Link}
               to="/jadval"
               size="xl"
+              className="w-full sm:w-auto"
               leftIcon={<CalendarDays className="size-4" aria-hidden="true" />}
             >
               Mashg'ulotni bron qilish
@@ -53,17 +54,22 @@ export default function Hero() {
               to="/xizmatlar"
               variant="soft"
               size="xl"
+              className="w-full sm:w-auto"
               rightIcon={<ArrowRight className="size-4" aria-hidden="true" />}
             >
               Xizmatlar bilan tanishish
             </Button>
           </div>
 
-          <ul className={`mt-6 flex flex-wrap gap-3 text-xs font-medium text-navy-700 ${RISE}`} style={delay(460)}>
+          {/* Telefonda belgilar bitta qatorda yonga suriladi (3 qator joy egallamasligi uchun) */}
+          <ul
+            className={`-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 text-xs font-medium text-navy-700 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden ${RISE}`}
+            style={delay(460)}
+          >
             {LIVE_STATS.map(({ icon: Icon, label }) => (
               <li
                 key={label}
-                className="flex h-7 items-center gap-1.5 rounded-full border border-aqua-300 bg-white px-3 shadow-sm"
+                className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-aqua-300 bg-white px-3 shadow-sm sm:h-7"
               >
                 <Icon className="size-3.5 text-ocean-600" aria-hidden="true" />
                 {label}

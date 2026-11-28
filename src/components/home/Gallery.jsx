@@ -12,7 +12,7 @@ const PHOTOS = [
 ]
 
 const ARROW =
-  'group/arrow flex size-10 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[color,background-color,scale,box-shadow] duration-200 hover:bg-ocean-600 hover:text-white hover:shadow-pop active:scale-90'
+  'group/arrow flex size-11 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm transition-[color,background-color,scale,box-shadow] duration-200 hover:bg-ocean-600 hover:text-white hover:shadow-pop active:scale-90'
 
 // Fotogalereya karuseli: gorizontal aylanadi (scroll-snap), strelkalar bilan boshqariladi.
 export default function Gallery() {
