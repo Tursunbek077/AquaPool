@@ -24,7 +24,7 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
 
   const priceClass =
     fx === 'vip'
-      ? 'group-hover:bg-clip-text group-hover:text-transparent group-hover:[background-image:linear-gradient(90deg,#b45309,#f59e0b,#fde68a,#f59e0b,#b45309)] group-hover:[background-size:200%_100%] group-hover:motion-safe:animate-shimmer'
+      ? 'group-hover:bg-clip-text group-hover:text-transparent group-hover:[background-image:linear-gradient(90deg,#78350f,#b45309,#d97706,#b45309,#78350f)] group-hover:[background-size:200%_100%] group-hover:motion-safe:animate-shimmer'
       : ''
 
   const arrow = (
