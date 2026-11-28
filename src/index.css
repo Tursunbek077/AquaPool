@@ -53,10 +53,16 @@
   /* "Nega aynan biz" kartalarining mavzuli hover animatsiyalari */
   --animate-drop: drop 1.3s ease-in infinite;
   --animate-swing: swing 1.5s ease-in-out infinite;
-  --animate-sweep: sweep 1s ease-out 1;
+  --animate-sweep: sweep 2.4s ease-out infinite;
   --animate-steam: steam 2.2s ease-out infinite;
   --animate-ripple: ripple 1.6s ease-out infinite;
   --animate-tap: tap 1.5s ease-in-out infinite;
+  --animate-wave: wave 3s linear infinite;
+  --animate-bubble: bubble 3.2s ease-in infinite;
+  --animate-breathe: breathe 1.8s ease-in-out infinite;
+  --animate-pop: pop 1.6s ease-out infinite;
+  --animate-scan: scan 2.2s ease-in-out infinite;
+  --animate-toast: toast 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
 
   @keyframes fade-up {
     from {
@@ -134,9 +140,10 @@
       opacity: 0;
       translate: -150% 0;
     }
-    20% {
+    12% {
       opacity: 1;
     }
+    55%,
     100% {
       opacity: 0;
       translate: 450% 0;
@@ -147,16 +154,108 @@
   @keyframes steam {
     0% {
       opacity: 0;
-      translate: 0 8px;
+      translate: 0 10px;
       scale: 1 0.6;
+      rotate: -8deg;
     }
     35% {
       opacity: 0.85;
+      rotate: 8deg;
     }
     100% {
       opacity: 0;
-      translate: 0 -20px;
-      scale: 1 1.25;
+      translate: 0 -30px;
+      scale: 1 1.35;
+      rotate: -8deg;
+    }
+  }
+
+  /* Suv sirti to'lqini: SVG kengligining yarmi = bitta to'lqin davri, shuning uchun uzluksiz */
+  @keyframes wave {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  /* Pufakcha / uchqun pastdan ko'tariladi, yon tomonga (--dx) og'adi */
+  @keyframes bubble {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+      scale: 0.5;
+    }
+    15% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      translate: var(--dx, 0px) -230px;
+      scale: 1;
+    }
+  }
+
+  /* Nafas olayotgandek yonib-so'nadigan nur */
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* Yulduzcha paydo bo'lib, (--px, --py) tomonga uchib ketadi */
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      scale: 0;
+      rotate: 0deg;
+      translate: 0 0;
+    }
+    35% {
+      opacity: 1;
+      scale: 1.1;
+      rotate: 45deg;
+    }
+    100% {
+      opacity: 0;
+      scale: 0.3;
+      rotate: 120deg;
+      translate: var(--px, 0px) var(--py, 0px);
+    }
+  }
+
+  /* Raqamli skaner chizig'i tepadan pastga */
+  @keyframes scan {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 290px;
+    }
+  }
+
+  /* Xabarnoma yon tomondan chiqadi */
+  @keyframes toast {
+    from {
+      opacity: 0;
+      translate: 16px 0;
+      scale: 0.85;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
     }
   }
 
