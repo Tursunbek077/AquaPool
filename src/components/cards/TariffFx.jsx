@@ -82,7 +82,7 @@ const CLOUDS = [
 ]
 
 const TWINKLES = [
-  { top: '6%', left: '8%', size: 12, delay: 0 },
+  { top: '3%', left: '72%', size: 12, delay: 0 },
   { top: '14%', left: '88%', size: 16, delay: 700 },
   { top: '46%', left: '94%', size: 10, delay: 1300 },
   { top: '72%', left: '5%', size: 14, delay: 400 },
@@ -144,7 +144,7 @@ export function TariffBadgeFx({ fx, tariff }) {
   if (fx === 'vip') {
     // Cheksizlik: sust chiziq ustida oltin nur doim yugurib turadi
     return (
-      <svg aria-hidden="true" viewBox="0 0 100 50" className="mb-0.5 h-10 w-20 shrink-0 overflow-visible">
+      <svg aria-hidden="true" viewBox="0 0 100 50" className="mb-0.5 h-10 w-20 shrink-0 overflow-visible max-[420px]:hidden">
         <path d={INFINITY_PATH} pathLength="100" fill="none" strokeWidth="3" className="stroke-amber-200" />
         <path
           d={INFINITY_PATH}
@@ -241,9 +241,9 @@ export function TariffFxLayers({ fx }) {
       {fx === 'vip' && (
         <>
           {/* Gologramma: kamalak tusli nur kursor bilan siljiydi */}
-          <span className="absolute inset-0 opacity-0 transition-opacity duration-500 [background-image:linear-gradient(115deg,rgb(255_0_128/0.16),rgb(255_196_0/0.18),rgb(0_220_160/0.16),rgb(0_140_255/0.16),rgb(160_80_255/0.18))] [background-position:calc(50%_+_var(--rx,0)*50%)_0] [background-size:300%_100%] group-hover:opacity-100" />
+          <span className="absolute inset-0 opacity-0 transition-opacity duration-500 [background-image:linear-gradient(115deg,rgb(255_0_128/0.07),rgb(255_196_0/0.08),rgb(0_220_160/0.07),rgb(0_140_255/0.07),rgb(160_80_255/0.08))] [background-position:calc(50%_+_var(--rx,0)*50%)_0] [background-size:300%_100%] group-hover:opacity-100" />
           {/* Oltin yorug'lik doim vaqti-vaqti bilan o'tadi */}
-          <span className="absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-amber-300/35 to-transparent opacity-0 motion-safe:animate-sweep" />
+          <span className="absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-amber-300/25 to-transparent opacity-0 motion-safe:animate-sweep" />
           <Parallax depth={18}>
             {/* Miltillovchi yulduzchalar (doim) */}
             {TWINKLES.map(({ top, left, size, delay }) => (
