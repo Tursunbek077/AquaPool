@@ -13,7 +13,7 @@ const tilt = createTiltHandlers(8)
 
 // A'zolik tarifi kartasi.
 // tone: "light" (oddiy), "featured" (bosh sahifadagi ajratilgan), "dark" (Narxlar sahifasidagi VIP)
-// fx: ixtiyoriy mavzuli hover/animatsiya effekti ("starter" | "vip" | "family"). Bermasangiz oddiy karta.
+// fx: ixtiyoriy mavzuli hover/animatsiya effekti ("starter" | "pro" | "vip" | "family"). Bermasangiz oddiy karta.
 export default function TariffCard({ tariff, billing = 'monthly', tone = 'light', fx }) {
   const dark = tone === 'dark'
   const yearly = billing === 'yearly'
@@ -21,9 +21,14 @@ export default function TariffCard({ tariff, billing = 'monthly', tone = 'light'
   const theme = fx ? FX_THEMES[fx] : null
   const [hovered, setHovered] = useState(false)
 
+  // VIP narxi hoverda oltin shimmer: oq fonda to'q, to'q (dark) kartada och oltin rang
   const priceClass =
     fx === 'vip'
-      ? 'group-hover:bg-clip-text group-hover:text-transparent group-hover:[background-image:linear-gradient(90deg,#78350f,#b45309,#d97706,#b45309,#78350f)] group-hover:[background-size:200%_100%] group-hover:motion-safe:animate-shimmer'
+      ? `group-hover:bg-clip-text group-hover:text-transparent group-hover:[background-size:200%_100%] group-hover:motion-safe:animate-shimmer ${
+          dark
+            ? 'group-hover:[background-image:linear-gradient(90deg,#fbbf24,#f59e0b,#fcd34d,#f59e0b,#fbbf24)]'
+            : 'group-hover:[background-image:linear-gradient(90deg,#78350f,#b45309,#d97706,#b45309,#78350f)]'
+        }`
       : ''
 
   // Strelka tugmaning o'ng chetida paydo bo'ladi: yozuv joyidan siljimaydi

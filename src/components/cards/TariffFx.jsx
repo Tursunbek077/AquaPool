@@ -5,6 +5,7 @@ import { FX_THEMES } from './tariffFxThemes'
 
 // Bosh sahifadagi tarif kartalarining mavzuli effektlari (TariffCard `fx` parametri):
 //  starter - Basic: ufqdan ko'tariluvchi quyosh, bulutlar, suv to'lqini; 12 ta tashrif nuqtalari yonadi
+//  pro     - Standard Pro: ko'tariluvchi bug', tezlik chiziqlari, to'lqin; 16 ta tashrif halqasi to'ladi
 //  vip     - Premium VIP: oltin chegara, gologramma nuri, miltillovchi yulduzchalar, toj, ∞ belgisi
 //  family  - Family: yurakchalar, sharlar, sakrovchi oila a'zolari; 20 tashrif halqasi to'ladi
 // Elementlar kursorga qarama-qarshi turli tezlikda siljiydi (parallaks): chuqurlik hissi.
@@ -99,6 +100,21 @@ const GOLD_DUST = [
   { left: '93%', size: 3, dx: -6, delay: 1200 },
 ]
 
+// Standard Pro: bug' tolalari (chap %, kechikish ms) va tezlik chiziqlari
+const STEAM = [
+  { left: '14%', delay: 0 },
+  { left: '32%', delay: 700 },
+  { left: '50%', delay: 300 },
+  { left: '68%', delay: 1100 },
+  { left: '86%', delay: 500 },
+]
+
+const PRO_LINES = [
+  { top: '18%', width: '48%', delay: 0 },
+  { top: '34%', width: '34%', delay: 300 },
+  { top: '50%', width: '56%', delay: 550 },
+]
+
 const HEARTS = [
   { left: '10%', size: 14, dx: 10, delay: 0 },
   { left: '27%', size: 10, dx: -12, delay: 700 },
@@ -156,6 +172,29 @@ export function TariffBadgeFx({ fx, tariff }) {
           className="stroke-amber-500 [filter:drop-shadow(0_0_5px_rgb(251_191_36))] motion-safe:animate-trace"
         />
       </svg>
+    )
+  }
+
+  if (fx === 'pro') {
+    // oyiga tashrif soni halqasi hoverda to'ladi (ocean rangida)
+    return (
+      <span aria-hidden="true" className="relative mb-0.5 flex size-12 shrink-0 items-center justify-center">
+        <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90">
+          <circle cx="22" cy="22" r="19" fill="none" strokeWidth="4" className="stroke-cyan-100" />
+          <circle
+            cx="22"
+            cy="22"
+            r="19"
+            fill="none"
+            strokeWidth="4"
+            strokeLinecap="round"
+            pathLength="100"
+            strokeDasharray="100"
+            className="stroke-ocean-500 [stroke-dashoffset:100] transition-[stroke-dashoffset] duration-1000 ease-out group-hover:[stroke-dashoffset:12]"
+          />
+        </svg>
+        <span className="font-display text-sm font-extrabold text-ocean-600">{tariff.visits}</span>
+      </span>
     )
   }
 
@@ -231,6 +270,39 @@ export function TariffFxLayers({ fx }) {
               preserveAspectRatio="none"
               fill="currentColor"
               className="absolute bottom-0 h-12 w-[200%] text-sky-300/40 motion-safe:animate-wave"
+            >
+              <path d={WAVE_PATH} />
+            </svg>
+          </span>
+        </>
+      )}
+
+      {fx === 'pro' && (
+        <>
+          <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_115%,rgb(8_126_139/0.28),transparent_62%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          {/* Bug' ko'tariladi */}
+          {STEAM.map(({ left, delay }) => (
+            <span
+              key={left}
+              style={{ left, animationDelay: `${delay}ms`, animationDuration: '2.8s' }}
+              className="absolute bottom-24 h-16 w-2 rounded-full bg-cyan-200/70 opacity-0 blur-[3px] group-hover:motion-safe:animate-steam"
+            />
+          ))}
+          {/* Tezlik chiziqlari */}
+          {PRO_LINES.map(({ top, width, delay }) => (
+            <span
+              key={top}
+              style={{ top, width, animationDelay: `${delay}ms` }}
+              className="absolute left-0 h-0.5 rounded-full bg-gradient-to-r from-transparent via-ocean-500/70 to-transparent opacity-0 group-hover:motion-safe:animate-speed"
+            />
+          ))}
+          <span className="absolute inset-x-0 bottom-0 h-14 overflow-hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+            <svg
+              viewBox="0 0 120 12"
+              preserveAspectRatio="none"
+              fill="currentColor"
+              style={{ animationDuration: '5s' }}
+              className="absolute bottom-0 h-14 w-[200%] text-ocean-600/20 motion-safe:animate-wave"
             >
               <path d={WAVE_PATH} />
             </svg>
