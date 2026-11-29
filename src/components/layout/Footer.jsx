@@ -136,7 +136,7 @@ export default function Footer() {
           ))}
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-[1fr_1fr_1.3fr] gap-x-2.5 gap-y-3 px-4 py-4 sm:grid-cols-2 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[1fr_1fr_1.45fr] gap-x-2.5 gap-y-3 px-4 py-4 sm:grid-cols-2 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div {...reveal(0, 'max-sm:col-span-3 max-sm:flex max-sm:items-center max-sm:justify-between')}>
           {/* Logotip hoverda biroz kattalashadi, belgi qiyshayib yonadi */}
           <div className="inline-block origin-left transition-transform duration-300 hover:scale-105 [&>a>span:first-child]:transition-[rotate,box-shadow] [&>a>span:first-child]:duration-300 hover:[&>a>span:first-child]:-rotate-6 hover:[&>a>span:first-child]:shadow-[0_0_20px_rgb(8_126_139/0.5)]">

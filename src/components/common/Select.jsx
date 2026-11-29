@@ -22,7 +22,7 @@ export default function Select({ label, options, icon, id, className, selectClas
           id={selectId}
           ref={ref}
           className={cn(
-            'h-10 w-full appearance-none sm:h-11 rounded-lg border border-aqua-400 bg-white pr-9 text-sm text-navy-900',
+            'h-10 w-full appearance-none sm:h-11 rounded-lg border border-aqua-400 bg-white pr-9 text-base sm:text-sm text-navy-900',
             'focus:border-ocean-600 focus:outline-none focus:ring-2 focus:ring-ocean-600/20',
             icon ? 'pl-10' : 'pl-3.5',
             selectClassName,
