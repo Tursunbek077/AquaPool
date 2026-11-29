@@ -44,14 +44,14 @@ const WAVE_PATH = 'M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0 Z'
 function FooterColumn({ title, links }) {
   return (
     <div>
-      <h3 className="font-display text-sm font-bold sm:text-base">{title}</h3>
+      <h3 className="font-display text-[13px] font-bold sm:text-base">{title}</h3>
       <ul className="mt-0.5 flex flex-col sm:mt-4 sm:gap-2.5">
         {links.map((link) => (
           <li key={link.label}>
             {/* Hoverda chiziq o'sib chiqadi va havola o'ngga siljiydi */}
             <Link
               to={link.to}
-              className="group/link inline-flex items-center py-1 text-xs text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700 sm:py-0 sm:text-sm"
+              className="group/link inline-flex items-center py-1 text-[11px] leading-snug text-navy-700 transition-[color,translate] duration-300 hover:translate-x-1 hover:text-ocean-700 sm:py-0 sm:text-sm"
             >
               <span
                 aria-hidden="true"
@@ -69,11 +69,11 @@ function FooterColumn({ title, links }) {
 // Aloqa qatori: ikonka doirasi hoverda to'ladi va "jonlanadi"
 function ContactItem({ icon: Icon, anim, children, className = '' }) {
   return (
-    <li className={`group/item flex items-start gap-2 sm:gap-2.5 ${className}`}>
-      <span className="grid size-5 shrink-0 place-items-center sm:size-7 rounded-full bg-white text-ocean-600 shadow-sm transition-[background-color,color,scale,box-shadow] duration-300 group-hover/item:scale-110 group-hover/item:bg-ocean-600 group-hover/item:text-white group-hover/item:shadow-md">
-        <Icon className={`size-2.5 sm:size-3.5 ${anim}`} aria-hidden="true" />
+    <li className={`group/item flex items-start gap-1.5 sm:gap-2.5 ${className}`}>
+      <span className="grid size-3.5 shrink-0 place-items-center rounded-full text-ocean-600 sm:size-7 sm:bg-white sm:shadow-sm transition-[background-color,color,scale,box-shadow] duration-300 sm:group-hover/item:scale-110 sm:group-hover/item:bg-ocean-600 sm:group-hover/item:text-white sm:group-hover/item:shadow-md">
+        <Icon className={`size-3 sm:size-3.5 ${anim}`} aria-hidden="true" />
       </span>
-      <span className="pt-px sm:pt-1">{children}</span>
+      <span className="min-w-0 pt-px [overflow-wrap:anywhere] sm:pt-1 sm:[overflow-wrap:normal]">{children}</span>
     </li>
   )
 }
@@ -136,8 +136,8 @@ export default function Footer() {
           ))}
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-3 px-4 py-4 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
-        <div {...reveal(0, 'max-sm:col-span-2 max-sm:flex max-sm:items-center max-sm:justify-between')}>
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[1fr_1fr_1.3fr] gap-x-2.5 gap-y-3 px-4 py-4 sm:grid-cols-2 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+        <div {...reveal(0, 'max-sm:col-span-3 max-sm:flex max-sm:items-center max-sm:justify-between')}>
           {/* Logotip hoverda biroz kattalashadi, belgi qiyshayib yonadi */}
           <div className="inline-block origin-left transition-transform duration-300 hover:scale-105 [&>a>span:first-child]:transition-[rotate,box-shadow] [&>a>span:first-child]:duration-300 hover:[&>a>span:first-child]:-rotate-6 hover:[&>a>span:first-child]:shadow-[0_0_20px_rgb(8_126_139/0.5)]">
             <Logo />
@@ -168,10 +168,15 @@ export default function Footer() {
           <FooterColumn title="Ma'lumotlar" links={footerInfo} />
         </div>
 
-        <div {...reveal(3, 'max-sm:col-span-2')}>
-          <h3 className="font-display text-sm font-bold sm:text-base">Aloqa va Yangiliklar</h3>
-          <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy-700 sm:mt-4 sm:flex-col sm:gap-2 sm:text-sm">
-            <ContactItem icon={CONTACTS[0].icon} anim={CONTACTS[0].anim} className="max-sm:w-full">
+        {/* Telefonda (contents) aloqa ustuni 3-ustun bo'ladi, obuna formasi esa pastda to'liq kenglikda */}
+        <div className="max-sm:contents">
+          <div {...reveal(3)}>
+          <h3 className="font-display text-[13px] font-bold sm:text-base">
+            <span className="sm:hidden">Aloqa</span>
+            <span className="hidden sm:inline">Aloqa va Yangiliklar</span>
+          </h3>
+          <ul className="mt-0.5 flex flex-col gap-1.5 text-[11px] leading-snug tracking-tight text-navy-700 sm:mt-4 sm:gap-2 sm:text-sm sm:leading-5 sm:tracking-normal">
+            <ContactItem icon={CONTACTS[0].icon} anim={CONTACTS[0].anim}>
               {siteInfo.address}
             </ContactItem>
             <ContactItem icon={CONTACTS[1].icon} anim={CONTACTS[1].anim}>
@@ -184,12 +189,13 @@ export default function Footer() {
                 {siteInfo.email}
               </a>
             </ContactItem>
-            <ContactItem icon={CONTACTS[3].icon} anim={CONTACTS[3].anim} className="max-sm:w-full">
+            <ContactItem icon={CONTACTS[3].icon} anim={CONTACTS[3].anim}>
               {siteInfo.workHours}
             </ContactItem>
           </ul>
+          </div>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-2 sm:mt-5">
+          <form onSubmit={handleSubmit} noValidate {...reveal(4, 'max-sm:col-span-3 sm:mt-5')}>
             <p className="text-xs font-bold text-navy-900">Maxsus takliflarga obuna bo'ling</p>
             <div className="mt-1.5 flex items-start gap-2 sm:mt-2">
               <Input
