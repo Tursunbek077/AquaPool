@@ -20,7 +20,7 @@ import {
   Phone,
 } from 'lucide-react'
 import ServiceCard from '../components/cards/ServiceCard'
-import { Badge, Button, Card, PageHeader, Section, SectionHeading } from '../components/common'
+import { Badge, Button, Card, MobileCarousel, PageHeader, Section, SectionHeading } from '../components/common'
 import { academyLevels, initialServices, serviceFilters } from '../data/initialServices'
 import { cn } from '../utils/cn'
 
@@ -77,16 +77,20 @@ export default function ServicesPage() {
         title="Bizning xizmatlarimiz va Suzish akademiyasi"
         description="Bolalardan kattalargacha — har qanday yosh va daraja uchun professional suzish darslari va sog'lomlashtirish dasturlari."
         aside={
-          <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-card">
-            <ShieldCheck className="size-8 text-ocean-600" aria-hidden="true" />
-            <p className="text-sm text-navy-500">
+          <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-card sm:p-4">
+            <ShieldCheck className="size-6 text-ocean-600 sm:size-8" aria-hidden="true" />
+            <p className="text-xs text-navy-500 sm:text-sm">
               <strong className="block text-navy-900">FINA standartlari</strong>
               50m olimpiya havzasi
             </p>
           </div>
         }
       >
-        <div role="tablist" aria-label="Xizmat turlari" className="mt-8 flex flex-wrap gap-2">
+        <div
+          role="tablist"
+          aria-label="Xizmat turlari"
+          className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
           {serviceFilters.map((item) => (
             <button
               key={item.id}
@@ -95,7 +99,7 @@ export default function ServicesPage() {
               aria-selected={filter === item.id}
               onClick={() => setFilter(item.id)}
               className={cn(
-                'rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+                'shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors sm:px-4 sm:py-2 sm:text-sm',
                 filter === item.id ? 'bg-navy-900 text-white' : 'bg-white text-navy-700 hover:bg-aqua-200',
               )}
             >
@@ -107,14 +111,14 @@ export default function ServicesPage() {
 
       {showAcademy && (
         <Section id="akademiya" tone="soft">
-          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="mb-5 flex flex-col gap-3 sm:mb-8 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ocean-600">
                 <GraduationCap className="size-4" aria-hidden="true" /> Yosh chempionlar maskani
               </p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight">AquaPool Bolalar Suzish Akademiyasi</h2>
+              <h2 className="mt-1.5 text-xl font-extrabold tracking-tight sm:mt-2 sm:text-3xl">AquaPool Bolalar Suzish Akademiyasi</h2>
             </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-navy-700">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-navy-700 sm:gap-x-5 sm:gap-y-2 sm:text-sm">
               <li className="flex items-center gap-1.5">
                 <Users className="size-4 text-ocean-600" aria-hidden="true" /> Maksimal 8 bola
               </li>
@@ -127,7 +131,7 @@ export default function ServicesPage() {
             </ul>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <MobileCarousel className="lg:grid-cols-3" itemClassName="w-[86%]">
             {academyLevels.map((level) => {
               const Icon = LEVEL_ICONS[level.id]
               return (
@@ -143,9 +147,9 @@ export default function ServicesPage() {
                   <p className="mt-4 text-xs font-bold uppercase tracking-wide text-ocean-600">
                     {level.step} ({level.ages})
                   </p>
-                  <h3 className="mt-1 text-2xl font-extrabold">{level.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-navy-500">{level.description}</p>
-                  <ul className="mt-4 flex flex-col gap-2 text-sm">
+                  <h3 className="mt-1 text-xl font-extrabold sm:text-2xl">{level.title}</h3>
+                  <p className="mt-1.5 text-[13px] leading-snug text-navy-500 sm:mt-2 sm:text-sm sm:leading-relaxed">{level.description}</p>
+                  <ul className="mt-3 flex flex-col gap-1.5 text-[13px] sm:mt-4 sm:gap-2 sm:text-sm">
                     {level.points.map((point) => (
                       <li key={point} className="flex items-start gap-2">
                         <CircleCheck className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
@@ -153,7 +157,7 @@ export default function ServicesPage() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-5 flex items-center justify-between rounded-lg bg-aqua-100 px-3 py-2.5 text-sm">
+                  <div className="mt-4 flex items-center justify-between rounded-lg bg-aqua-100 px-3 py-2 text-[13px] sm:mt-5 sm:py-2.5 sm:text-sm">
                     <span className="text-navy-500">Mashg'ulot vaqti:</span>
                     <span className="font-bold">{level.duration} daqiqa</span>
                   </div>
@@ -163,9 +167,9 @@ export default function ServicesPage() {
                 </Card>
               )
             })}
-          </div>
+          </MobileCarousel>
 
-          <div className="mt-6 grid gap-4 rounded-2xl border border-aqua-300 bg-white p-5 md:grid-cols-3">
+          <div className="mt-2 grid gap-3 rounded-2xl border border-aqua-300 bg-white p-4 sm:mt-6 sm:gap-4 sm:p-5 md:grid-cols-3">
             {ACADEMY_PERKS.map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600">
@@ -191,11 +195,11 @@ export default function ServicesPage() {
         {services.length === 0 ? (
           <p className="rounded-2xl bg-white p-8 text-center text-navy-500">Bu bo'limda hozircha xizmat yo'q.</p>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-3" itemClassName="w-[86%]">
             {services.map((service) => (
               <ServiceCard key={service.id} service={service} />
             ))}
-          </div>
+          </MobileCarousel>
         )}
       </Section>
 
@@ -205,12 +209,12 @@ export default function ServicesPage() {
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ocean-600">
               <CircleCheck className="size-4" aria-hidden="true" /> Tashrif buyuruvchilar uchun eslatma
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Mashg'ulot uchun nimalar kerak?</h2>
-            <p className="mt-3 text-sm leading-relaxed text-navy-500">
+            <h2 className="mt-1.5 text-xl font-extrabold tracking-tight sm:mt-2 sm:text-3xl">Mashg'ulot uchun nimalar kerak?</h2>
+            <p className="mt-2 text-[13px] leading-snug text-navy-500 sm:mt-3 sm:text-sm sm:leading-relaxed">
               AquaPool majmuasida xavfsizlik va gigiyena talablari xalqaro me'yorlarga to'liq javob beradi.
               Mashg'ulotlarga kelishdan avval quyidagi anjomlar mavjudligiga ishonch hosil qiling:
             </p>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3">
               {CHECKLIST.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex items-center gap-3 rounded-xl bg-aqua-100 p-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-ocean-600">
@@ -250,15 +254,15 @@ export default function ServicesPage() {
       </Section>
 
       <Section tone="aqua" className="pt-0 sm:pt-0">
-        <div className="grid gap-6 rounded-3xl bg-gradient-to-br from-navy-950 to-navy-800 p-6 text-white sm:p-10 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+        <div className="grid gap-4 rounded-3xl bg-gradient-to-br from-navy-950 to-navy-800 p-5 text-white sm:gap-6 sm:p-10 lg:grid-cols-[1.5fr_1fr] lg:items-center">
           <div>
             <Badge variant="ocean">
               <Thermometer className="size-3" aria-hidden="true" /> Birinchi dars 100% bepul
             </Badge>
-            <h2 className="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+            <h2 className="mt-3 text-xl font-extrabold leading-tight text-white sm:mt-4 sm:text-4xl">
               Farzandingiz yoki o'zingiz uchun mos darajani tanlashda qiynalyapsizmi?
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-aqua-400">
+            <p className="mt-2 text-[13px] leading-snug text-aqua-400 sm:mt-3 sm:text-sm sm:leading-relaxed">
               Tajribali katta murabbiyimiz bilan bepul diagnostika mashg'ulotiga yoziling. 30 daqiqa ichida suvga
               moslashuv va texnika darajangiz aniqlanadi!
             </p>
