@@ -21,7 +21,7 @@ export default function Textarea({ label, error, hint, id, className, ref, ...re
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? messageId : undefined}
         className={cn(
-          'w-full resize-y rounded-lg border bg-white px-3.5 py-3 text-sm text-navy-900 placeholder:text-navy-400',
+          'w-full resize-y rounded-lg border bg-white px-3.5 py-3 text-base text-navy-900 sm:text-sm placeholder:text-navy-400',
           'focus:border-ocean-600 focus:outline-none focus:ring-2 focus:ring-ocean-600/20',
           error ? 'border-danger-600' : 'border-aqua-400',
         )}

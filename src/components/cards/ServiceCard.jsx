@@ -37,13 +37,13 @@ export default function ServiceCard({ service }) {
 
         <p className="mt-1.5 text-[13px] leading-snug text-navy-500 sm:mt-2 sm:text-sm sm:leading-relaxed">{service.description}</p>
         <dl className="mt-3 flex flex-col gap-1.5 rounded-xl bg-aqua-100 p-2.5 text-[11px] sm:mt-4 sm:gap-2 sm:p-3 sm:text-xs">
-          <div className="flex justify-between gap-3">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
             <dt className="text-navy-500">Kimga mos:</dt>
-            <dd className="text-right font-semibold">{service.suitableFor}</dd>
+            <dd className="font-semibold sm:text-right">{service.suitableFor}</dd>
           </div>
-          <div className="flex justify-between gap-3">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
             <dt className="text-navy-500">Qulayliklar:</dt>
-            <dd className="text-right font-semibold">{service.capacityNote}</dd>
+            <dd className="font-semibold sm:text-right">{service.capacityNote}</dd>
           </div>
         </dl>
 
