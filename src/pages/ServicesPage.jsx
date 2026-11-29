@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import {
   Armchair,
-  Baby,
   Droplets,
   Eye,
   GraduationCap,
@@ -11,7 +10,6 @@ import {
   ShieldCheck,
   Stethoscope,
   Thermometer,
-  Trophy,
   Users,
   Waves,
   CalendarDays,
@@ -19,6 +17,8 @@ import {
   Clock,
   Phone,
 } from 'lucide-react'
+import { ChecklistTiles, PerkTiles } from '../components/cards/InfoTiles'
+import LevelCard from '../components/cards/LevelCard'
 import ServiceCard from '../components/cards/ServiceCard'
 import { Badge, Button, Card, MobileCarousel, PageHeader, Section, SectionHeading } from '../components/common'
 import { academyLevels, initialServices, serviceFilters } from '../data/initialServices'
@@ -31,8 +31,6 @@ const FILTER_CATEGORIES = {
   adults: ['adults', 'individual'],
   aqua: ['aqua', 'spa'],
 }
-
-const LEVEL_ICONS = { 'aqua-start': Baby, 'aqua-pro': Waves, 'aqua-champion': Trophy }
 
 const ACADEMY_PERKS = [
   {
@@ -132,56 +130,15 @@ export default function ServicesPage() {
           </div>
 
           <MobileCarousel className="lg:grid-cols-3" itemClassName="w-[86%]">
-            {academyLevels.map((level) => {
-              const Icon = LEVEL_ICONS[level.id]
-              return (
-                <Card key={level.id} tone={level.featured ? 'featured' : 'light'} className="flex flex-col">
-                  <div className="flex items-start justify-between">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600">
-                      <Icon className="size-6" aria-hidden="true" />
-                    </span>
-                    <Badge variant={level.featured ? 'ocean' : 'neutral'} size="sm">
-                      {level.level}
-                    </Badge>
-                  </div>
-                  <p className="mt-4 text-xs font-bold uppercase tracking-wide text-ocean-600">
-                    {level.step} ({level.ages})
-                  </p>
-                  <h3 className="mt-1 text-xl font-extrabold sm:text-2xl">{level.title}</h3>
-                  <p className="mt-1.5 text-[13px] leading-snug text-navy-500 sm:mt-2 sm:text-sm sm:leading-relaxed">{level.description}</p>
-                  <ul className="mt-3 flex flex-col gap-1.5 text-[13px] sm:mt-4 sm:gap-2 sm:text-sm">
-                    {level.points.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <CircleCheck className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 flex items-center justify-between rounded-lg bg-aqua-100 px-3 py-2 text-[13px] sm:mt-5 sm:py-2.5 sm:text-sm">
-                    <span className="text-navy-500">Mashg'ulot vaqti:</span>
-                    <span className="font-bold">{level.duration} daqiqa</span>
-                  </div>
-                  <Button as={Link} to={`/jadval?xizmat=${level.id}`} fullWidth className="mt-4">
-                    Ro'yxatdan o'tish →
-                  </Button>
-                </Card>
-              )
-            })}
+            {academyLevels.map((level) => (
+              <LevelCard key={level.id} level={level} />
+            ))}
           </MobileCarousel>
 
-          <div className="mt-2 grid gap-3 rounded-2xl border border-aqua-300 bg-white p-4 sm:mt-6 sm:gap-4 sm:p-5 md:grid-cols-3">
-            {ACADEMY_PERKS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="flex gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold">{title}</h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-navy-500">{text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <PerkTiles
+            items={ACADEMY_PERKS}
+            className="mt-2 grid gap-1 rounded-2xl border border-aqua-300 bg-white p-3 sm:mt-6 sm:gap-2 sm:p-4 md:grid-cols-3"
+          />
         </Section>
       )}
 
@@ -214,19 +171,7 @@ export default function ServicesPage() {
               AquaPool majmuasida xavfsizlik va gigiyena talablari xalqaro me'yorlarga to'liq javob beradi.
               Mashg'ulotlarga kelishdan avval quyidagi anjomlar mavjudligiga ishonch hosil qiling:
             </p>
-            <ul className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3">
-              {CHECKLIST.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex items-center gap-3 rounded-xl bg-aqua-100 p-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-ocean-600">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span>
-                    <strong className="block text-sm">{title}</strong>
-                    <span className="text-xs text-navy-500">{text}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <ChecklistTiles items={CHECKLIST} className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3" />
           </div>
 
           <Card tone="soft" className="flex flex-col gap-4">
