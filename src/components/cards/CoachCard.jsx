@@ -88,7 +88,7 @@ export default function CoachCard({ coach, variant = 'full', fx }) {
               )}
               aria-hidden="true"
             />
-            <span className="relative whitespace-nowrap">
+            <span className="relative max-sm:whitespace-nowrap">
               <span className="sm:hidden">Haftalik: {coach.weeklyHours} soat</span>
               <span className="hidden sm:inline">Haftalik: {coach.weeklyHours} dars soati</span>
             </span>

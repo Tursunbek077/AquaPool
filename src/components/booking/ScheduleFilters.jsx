@@ -23,7 +23,7 @@ export default function ScheduleFilters({ value, services, coaches, onChange, on
 
   return (
     <div className="mt-3 flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]">
         <Select
           aria-label="Xizmat turi"
           icon={<Droplets className="size-4" />}
@@ -50,15 +50,19 @@ export default function ScheduleFilters({ value, services, coaches, onChange, on
           onClick={onReset}
           aria-label="Filtrlarni tozalash"
           title="Filtrlarni tozalash"
-          className="flex h-11 items-center justify-center gap-2 rounded-lg bg-aqua-300 px-4 text-sm font-semibold text-navy-700 transition-colors hover:bg-aqua-400 sm:col-span-2 lg:col-span-1"
+          className="group flex h-10 items-center justify-center gap-2 rounded-lg bg-aqua-300 px-4 text-sm font-semibold text-navy-700 transition-[background-color,scale] duration-200 hover:bg-aqua-400 active:scale-95 sm:col-span-2 sm:h-11 lg:col-span-1"
         >
-          <RefreshCw className="size-4" aria-hidden="true" />
+          <RefreshCw className="size-4 transition-transform duration-500 group-hover:rotate-180" aria-hidden="true" />
           <span className="lg:sr-only">Tozalash</span>
         </button>
       </div>
 
-      <div role="group" aria-label="Erkaklar va ayollar soatlari" className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-semibold text-navy-500">Kimlar uchun:</span>
+      <div
+        role="group"
+        aria-label="Erkaklar va ayollar soatlari"
+        className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 pt-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        <span className="mr-1 shrink-0 text-xs font-semibold text-navy-500">Kimlar uchun:</span>
         {GENDER_TABS.map((tab) => (
           <button
             key={tab.value}
@@ -66,8 +70,10 @@ export default function ScheduleFilters({ value, services, coaches, onChange, on
             aria-pressed={value.jins === tab.value}
             onClick={() => onChange({ jins: tab.value })}
             className={cn(
-              'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
-              value.jins === tab.value ? 'bg-ocean-600 text-white' : 'bg-white text-navy-700 hover:bg-aqua-200',
+              'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,box-shadow,translate,scale] duration-300 active:scale-95',
+              value.jins === tab.value
+                ? 'bg-ocean-600 text-white shadow-md'
+                : 'bg-white text-navy-700 hover:-translate-y-0.5 hover:bg-aqua-200 hover:shadow-card',
             )}
           >
             {tab.label}

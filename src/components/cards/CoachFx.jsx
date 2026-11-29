@@ -1,9 +1,10 @@
-import { Leaf, Sparkle, Trophy } from 'lucide-react'
+import { Leaf, LifeBuoy, Sparkle, Trophy } from 'lucide-react'
 import { COACH_THEMES } from './coachFxThemes'
 
 // Bosh sahifadagi murabbiy kartalarining mavzuli effektlari (CoachCard `fx` parametri):
 //  license  - Farrux (FINA litsenziyasi): rasmiy muhr bosiladi, gologramma nuri, oltin yulduzchalar
 //  wellness - Dilnoza (Aqua Wellness): nafas oluvchi halqalar, tushuvchi barglar, sokin to'lqin
+//  rescue   - Malika (Red Cross qutqaruvchi): aylanuvchi qutqaruv halqasi, qizil to'lqin halqalari, tinch nur
 //  champion - Sardor (chempion): tezlik chiziqlari, kubok sakrab chiqadi, oltin konfetti
 // Animatsiyalar `motion-safe:` bilan: "harakatni kamaytirish" yoqilganda faqat rang va zoom qoladi.
 
@@ -77,6 +78,31 @@ export function CoachPhotoFx({ fx }) {
             FINA
             <br />
             LEVEL 3
+          </span>
+        </span>
+      </>
+    )
+  }
+
+  if (fx === 'rescue') {
+    return (
+      <>
+        <span className="absolute inset-0 bg-gradient-to-t from-red-500/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        {/* Pastdan tarqaluvchi qizil halqalar: "yordam signali" */}
+        {[0, 700, 1400].map((ms) => (
+          <span
+            key={ms}
+            style={{ animationDelay: `${ms}ms`, animationDuration: '2.4s' }}
+            className="absolute bottom-0 left-1/2 -ml-16 -mb-16 size-32 rounded-full border-2 border-red-300/90 opacity-0 group-hover:motion-safe:animate-ripple"
+          />
+        ))}
+        {/* Qutqaruv halqasi sakrab chiqadi va sekin aylanadi */}
+        <span
+          style={{ animationDelay: '150ms' }}
+          className="absolute right-3 top-3 opacity-0 group-hover:motion-safe:animate-pop-in"
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-white text-red-600 shadow-[0_0_24px_6px_rgb(239_68_68/0.45)]">
+            <LifeBuoy className="size-8 group-hover:motion-safe:animate-orbit" style={{ animationDuration: '6s' }} aria-hidden="true" />
           </span>
         </span>
       </>

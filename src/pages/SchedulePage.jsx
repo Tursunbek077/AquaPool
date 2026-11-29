@@ -3,12 +3,17 @@ import { Link, useSearchParams } from 'react-router'
 import { CalendarCheck, Clock, FileText, Gauge, Phone, ShieldCheck, Thermometer, Waves, Wind } from 'lucide-react'
 import { BookingStepper, DayTabs, ScheduleFilters, TimeSlotGrid } from '../components/booking'
 import CoachCard from '../components/cards/CoachCard'
-import { Badge, Button, Card, PageHeader, Section, SectionHeading } from '../components/common'
+import { FX_BY_COACH } from '../components/cards/coachFxThemes'
+import { Badge, Button, Card, MobileCarousel, PageHeader, Section, SectionHeading } from '../components/common'
 import { initialCoaches } from '../data/initialCoaches'
 import { FREE_CANCEL_HOURS, GENDER_OPTIONS, TIME_BANDS } from '../data/initialSchedule'
 import { useBookings } from '../hooks/useBookings'
 import { getScheduleDates, getScheduleServices, getSlotsForDate, inTimeBand, isDateInSchedule, todayISO } from '../services/scheduleService'
+import { createTiltHandlers } from '../utils/cardEffects'
 import { weekdayName } from '../utils/dates'
+
+// Telefonda karta ekran markaziga kelganda `data-active` qo'yiladi va hover effekti ishlaydi.
+const { ref: activeRef } = createTiltHandlers()
 
 const SERVICES = getScheduleServices()
 const FILTER_KEYS = ['xizmat', 'murabbiy', 'vaqt', 'jins']
@@ -33,23 +38,27 @@ function TelemetryBar() {
     { icon: Wind, text: 'Havo harorati: ', value: '28.5°C' },
     { icon: Gauge, text: 'pH darajasi: ', value: '7.2 (Ideal)' },
   ]
+  // Telefonda bitta qatorda yonga suriladi (ko'p qatorga o'ralib joy olmasligi uchun)
   return (
     <div className="border-b border-aqua-300 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 text-xs text-navy-700 sm:px-8">
-        <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <div className="mx-auto flex max-w-7xl items-center gap-x-5 overflow-x-auto whitespace-nowrap px-4 py-2 text-[11px] text-navy-700 sm:flex-wrap sm:justify-between sm:gap-x-6 sm:gap-y-2 sm:overflow-visible sm:px-8 sm:py-2.5 sm:text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="flex shrink-0 items-center gap-x-5 sm:flex-wrap sm:gap-y-1">
           <li className="flex items-center gap-1.5 font-semibold">
-            <span className="size-2 rounded-full bg-success-600" aria-hidden="true" />
+            <span className="relative inline-flex size-2" aria-hidden="true">
+              <span className="absolute inset-0 rounded-full bg-success-600 motion-safe:animate-ripple" />
+              <span className="relative size-2 rounded-full bg-success-600" />
+            </span>
             Jonli hovuz telemetriyasi
           </li>
           {items.map(({ icon: Icon, text, value }) => (
-            <li key={text} className="flex items-center gap-1.5">
-              <Icon className="size-3.5 text-ocean-600" aria-hidden="true" />
+            <li key={text} className="group flex items-center gap-1.5">
+              <Icon className="size-3.5 text-ocean-600 group-hover:motion-safe:animate-hop" aria-hidden="true" />
               {text}
               <strong className="text-navy-900">{value}</strong>
             </li>
           ))}
         </ul>
-        <p className="flex items-center gap-1.5">
+        <p className="flex shrink-0 items-center gap-1.5">
           <Waves className="size-3.5 text-ocean-600" aria-hidden="true" />8 ta yo'lak faol rejimda
         </p>
       </div>
@@ -114,26 +123,26 @@ export default function SchedulePage() {
         description="O'zingizga qulay vaqt va murabbiy bilan mashg'ulotni bir necha soniyada bron qiling. Har bir mashg'ulot litsenziyalangan murabbiylar tomonidan nazorat qilinadi."
         aside={
           <div className="flex w-full flex-col gap-2 sm:w-72">
-            <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-card">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600">
-                <Clock className="size-5" aria-hidden="true" />
+            <div className="group flex items-center gap-3 rounded-2xl bg-white p-3 shadow-card transition-[translate,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-pop sm:p-4">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600 transition-[background-color,color,scale] duration-300 group-hover:scale-110 group-hover:bg-ocean-600 group-hover:text-white sm:size-10">
+                <Clock className="size-5 group-hover:motion-safe:animate-wiggle" aria-hidden="true" />
               </span>
               <p className="text-xs text-navy-500">
                 Ish vaqti
-                <strong className="block font-display text-lg text-navy-900">06:00 — 23:00</strong>
+                <strong className="block font-display text-base text-navy-900 sm:text-lg">06:00 — 23:00</strong>
               </p>
               <Badge variant="ocean" size="sm" className="ml-auto">
                 Har kuni
               </Badge>
             </div>
-            <p className="flex items-center gap-2 rounded-xl bg-ocean-600 px-4 py-3 text-sm font-bold text-white">
+            <p className="flex items-center gap-2 rounded-xl bg-ocean-600 px-3 py-2.5 text-[13px] font-bold text-white sm:px-4 sm:py-3 sm:text-sm">
               <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
               Bepul bekor qilish: {FREE_CANCEL_HOURS} soat oldin
             </p>
           </div>
         }
       >
-        <div className="mt-8">
+        <div className="mt-5 sm:mt-8">
           <DayTabs dates={dates} today={today} selected={date} onSelect={(next) => updateParams({ sana: next === today ? '' : next })} />
           <ScheduleFilters
             value={filters}
@@ -151,7 +160,7 @@ export default function SchedulePage() {
           title="Mavjud mashg'ulot slotlari"
           description={`${dayLabel} uchun ${allSlots.length} ta qat'iy rejalashtirilgan mashg'ulot${hasFilters ? ` (filtr bo'yicha ${slots.length} ta)` : ''}`}
           action={
-            <ul className="flex items-center gap-4 rounded-full bg-white px-4 py-2 text-xs font-semibold text-navy-700">
+            <ul className="flex w-fit items-center gap-4 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-navy-700 sm:px-4 sm:py-2 sm:text-xs">
               <li className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-ocean-600" aria-hidden="true" /> Mavjud
               </li>
@@ -185,21 +194,24 @@ export default function SchedulePage() {
           title="Bizning ustozlar jamoasi"
           description="Har bir murabbiy xalqaro xavfsizlik sertifikatiga va professional sport tajribasiga ega."
         />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-4" itemClassName="w-[86%]">
           {initialCoaches.map((coach) => (
-            <CoachCard key={coach.id} coach={coach} variant="compact" />
+            <CoachCard key={coach.id} coach={coach} variant="compact" fx={FX_BY_COACH[coach.id]} />
           ))}
-        </div>
+        </MobileCarousel>
       </Section>
 
-      <Section tone="white" className="py-12 sm:py-16">
-        <div className="flex flex-col gap-5 rounded-3xl bg-aqua-100 p-6 sm:flex-row sm:items-center sm:p-8">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-ocean-600 text-white">
-            <FileText className="size-7" aria-hidden="true" />
+      <Section tone="white" className="py-8 sm:py-16">
+        <div
+          ref={activeRef}
+          className="group flex flex-col gap-3 rounded-3xl bg-aqua-100 p-5 transition-[box-shadow,translate,background-color] duration-300 hover:-translate-y-1 hover:bg-aqua-200/60 hover:shadow-pop sm:flex-row sm:items-center sm:gap-5 sm:p-8"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-ocean-600 text-white transition-[rotate,scale,box-shadow] duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:shadow-[0_0_24px_rgb(8_126_139/0.5)] sm:size-14">
+            <FileText className="size-6 group-hover:motion-safe:animate-wiggle sm:size-7" aria-hidden="true" />
           </span>
           <div className="flex-1">
-            <h2 className="text-xl font-extrabold tracking-tight">Shaffof va kafolatlangan bron shartlari</h2>
-            <p className="mt-1 text-sm leading-relaxed text-navy-700">
+            <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">Shaffof va kafolatlangan bron shartlari</h2>
+            <p className="mt-1 text-[13px] leading-snug text-navy-700 sm:text-sm sm:leading-relaxed">
               <strong>Bron qilish mutlaqo bepul.</strong> To'lovni markazimiz resepsiyasiga kelganda yoki shaxsiy
               kabinetingiz orqali amalga oshirishingiz mumkin. Kutilmagan rejalaringiz chiqib qolsa, mashg'ulot
               boshlanishiga <strong>{FREE_CANCEL_HOURS} soat qolgunga qadar</strong> jarimasiz va bepul bekor qilish
