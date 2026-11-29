@@ -1,31 +1,39 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { CircleCheck, CreditCard, Droplets, FlaskConical, Info, Pause, Sun, Thermometer, Waves, Baby, Heart } from 'lucide-react'
+import { CircleCheck, CreditCard, FlaskConical, Info, Pause, Waves } from 'lucide-react'
+import PoolBanner from '../components/cards/PoolBanner'
 import TariffCard from '../components/cards/TariffCard'
-import { Accordion, Badge, Button, Card, PageHeader, Section, SectionHeading, SmartImage } from '../components/common'
+import { FX_BY_TARIFF } from '../components/cards/tariffFxThemes'
+import VisitCard from '../components/cards/VisitCard'
+import WhyCard from '../components/cards/WhyCard'
+import { Accordion, Badge, MobileCarousel, PageHeader, Section, SectionHeading } from '../components/common'
+import BannerAmbient from '../components/home/BannerAmbient'
 import CallbackForm from '../components/home/CallbackForm'
 import { initialFaq } from '../data/initialFaq'
 import { initialMemberships, initialSingleVisits, YEARLY_DISCOUNT } from '../data/initialServices'
+import { createTiltHandlers } from '../utils/cardEffects'
 import { cn } from '../utils/cn'
-import { formatPrice } from '../utils/formatters'
 
-const VISIT_ICONS = { 'erta-seans': Sun, 'standart-seans': Thermometer, 'bolalar-chipta': Baby, 'sauna-basseyn': Heart }
+// Faqat --mx/--my (kursor ortidan yorug'lik) kerak: banner ref'i yo'q (useInView ishlatilmaydi)
+const { onPointerMove, onPointerLeave } = createTiltHandlers(0)
 
 const WHY_US = [
   {
     icon: Pause,
+    fx: 'freeze',
     title: 'Qulay muzlatish (Freezing)',
     text: "Xizmat safari, ta'til yoki kasallik sababli mashg'ulotni to'xtatishga majbur bo'lsangiz, oylik a'zolikni shaxsiy kabinet orqali 14 kungacha bepul muzlatish imkoniyati mavjud.",
     note: "Yo'qotishlarsiz va ortiqcha to'lovlarsiz",
   },
   {
     icon: FlaskConical,
+    fx: 'lab',
     title: 'Toza suv va professional nazorat',
     text: "Avtomatlashtirilgan ko'p bosqichli qum va ultrabinafsha filtrlash tizimlari. Har bir yo'lakda xalqaro sertifikatga ega qutqaruvchilar va tibbiy mutaxassislar doimiy navbatchilikda.",
     note: 'Har 4 soatda laboratoriya tahlillari',
   },
   {
     icon: CreditCard,
+    fx: 'pay',
     title: "Qulay to'lov",
     text: "Bron qilish bepul. To'lovni resepsiyada naqd yoki karta orqali amalga oshiring, yoki karta chekining rasmini shaxsiy kabinetga yuklang. Avtomatik chek va shartnoma taqdim etiladi.",
     note: 'Yuridik shaxslar uchun hisob-faktura',
@@ -54,7 +62,7 @@ export default function PricingPage() {
         title="A'zolik paketlari va qulay narxlar"
         description="Sizning turmush tarzingizga moslashuvchan tariflar. Doimiy mashg'ulotlar uchun tejash imkoniyati, xalqaro gigiyena va professional murabbiylar nazorati."
       >
-        <div className="mt-8 flex flex-wrap items-center gap-4">
+        <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
           <div role="group" aria-label="To'lov davri" className="inline-flex rounded-xl bg-aqua-200 p-1">
             {[
               { id: 'monthly', label: "Oylik to'lov" },
@@ -66,7 +74,7 @@ export default function PricingPage() {
                 aria-pressed={billing === option.id}
                 onClick={() => setBilling(option.id)}
                 className={cn(
-                  'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors',
+                  'flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-300 sm:px-4 sm:py-2 sm:text-sm',
                   billing === option.id ? 'bg-white text-navy-900 shadow-sm' : 'text-navy-700 hover:text-navy-900',
                 )}
               >
@@ -79,19 +87,25 @@ export default function PricingPage() {
               </button>
             ))}
           </div>
-          <p className="flex items-center gap-2 text-sm text-navy-500">
-            <Info className="size-4 text-ocean-600" aria-hidden="true" />
+          <p className="flex items-center gap-2 text-xs text-navy-500 sm:text-sm">
+            <Info className="size-4 shrink-0 text-ocean-600" aria-hidden="true" />
             Yillik tariflar bilan a'zolikni bepul 30 kungacha muzlatish kafolatlanadi.
           </p>
         </div>
       </PageHeader>
 
       <Section tone="aqua" className="pt-6 sm:pt-8">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
+        <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch" itemClassName="w-[86%]">
           {initialMemberships.map((tariff) => (
-            <TariffCard key={tariff.id} tariff={tariff} billing={billing} tone={tariff.popular ? 'dark' : 'light'} />
+            <TariffCard
+              key={tariff.id}
+              tariff={tariff}
+              billing={billing}
+              tone={tariff.popular ? 'dark' : 'light'}
+              fx={FX_BY_TARIFF[tariff.id]}
+            />
           ))}
-        </div>
+        </MobileCarousel>
       </Section>
 
       <Section tone="soft">
@@ -107,41 +121,18 @@ export default function PricingPage() {
             </p>
           }
         />
-        <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
-          <div className="relative">
-            <SmartImage
-              src="/images/pool-hero.jpg"
-              alt="50 metrli olimpiya basseyni"
-              className="h-72 rounded-2xl lg:h-full"
-            />
-            <div className="absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-navy-950/85 to-transparent p-5 text-white">
-              <p className="text-xs font-bold uppercase tracking-widest text-ocean-300">Zamonaviy olimpiya standarti</p>
-              <p className="mt-1 font-display text-xl font-bold">50 metrli 8 ta keng yo'lak va ozonli filtrlash tizimi</p>
-            </div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {initialSingleVisits.map((visit) => {
-              const Icon = VISIT_ICONS[visit.id] ?? Droplets
-              return (
-                <Card key={visit.id} className="flex flex-col">
-                  <div className="flex items-start justify-between">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-ocean-600">{visit.label}</p>
-                    <Icon className="size-5 text-ocean-600" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-2 text-lg font-bold">{visit.title}</h3>
-                  <p className="mt-1 flex-1 text-xs leading-relaxed text-navy-500">{visit.note}</p>
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <p className="whitespace-nowrap font-display text-lg font-extrabold text-ocean-700">
-                      {formatPrice(visit.price)} so'm
-                    </p>
-                    <Button as={Link} to={`/jadval?xizmat=${visit.id}`} variant="soft" size="sm" className="shrink-0 whitespace-nowrap">
-                      Bron qilish
-                    </Button>
-                  </div>
-                </Card>
-              )
-            })}
-          </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_1fr] lg:gap-5">
+          <PoolBanner
+            src="/images/pool-hero.jpg"
+            alt="50 metrli olimpiya basseyni"
+            eyebrow="Zamonaviy olimpiya standarti"
+            title="50 metrli 8 ta keng yo'lak va ozonli filtrlash tizimi"
+          />
+          <MobileCarousel className="sm:grid-cols-2 sm:gap-4" itemClassName="w-[78%]">
+            {initialSingleVisits.map((visit) => (
+              <VisitCard key={visit.id} visit={visit} />
+            ))}
+          </MobileCarousel>
         </div>
       </Section>
 
@@ -150,20 +141,11 @@ export default function PricingPage() {
           eyebrow="AquaPool xavfsizlik va xizmat kafolatlari"
           title="Nega bizning a'zolarimiz AquaPoolni tanlaydi?"
         />
-        <div className="grid gap-5 md:grid-cols-3">
-          {WHY_US.map(({ icon: Icon, title, text, note }) => (
-            <Card key={title} tone="soft" className="flex flex-col">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-white text-ocean-600">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-lg font-bold">{title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-navy-500">{text}</p>
-              <p className="mt-4 flex items-center gap-1.5 text-xs font-bold text-ocean-700">
-                <CircleCheck className="size-4" aria-hidden="true" /> {note}
-              </p>
-            </Card>
+        <MobileCarousel className="md:grid-cols-3" itemClassName="w-[86%]">
+          {WHY_US.map((item) => (
+            <WhyCard key={item.title} item={item} />
           ))}
-        </div>
+        </MobileCarousel>
       </Section>
 
       <Section tone="aqua">
@@ -177,19 +159,24 @@ export default function PricingPage() {
         </div>
       </Section>
 
-      <Section tone="white" className="py-12 sm:py-16">
-        <div className="grid gap-6 rounded-3xl bg-ocean-600 p-6 text-white sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <Section tone="white" className="py-8 sm:py-16">
+        <div
+          onPointerMove={onPointerMove}
+          onPointerLeave={onPointerLeave}
+          className="group/banner relative isolate grid gap-4 overflow-hidden rounded-3xl bg-ocean-600 p-5 text-white sm:gap-6 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center"
+        >
+          <BannerAmbient tone="ocean" />
           <div>
             <Badge variant="dark">Maxsus konsultatsiya</Badge>
-            <h2 className="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+            <h2 className="mt-3 text-xl font-extrabold leading-tight text-white sm:mt-4 sm:text-4xl">
               Qaysi tarif sizga mos kelishini bilmayapsizmi?
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/85">
+            <p className="mt-2 text-[13px] leading-snug text-white/85 sm:mt-3 sm:text-sm sm:leading-relaxed">
               Raqamingizni qoldiring, mutaxassisimiz 10 daqiqa ichida qo'ng'iroq qilib, sizning jadvalingiz va
               maqsadingizga eng mos paketni hisoblab beradi.
             </p>
           </div>
-          <CallbackForm source="narxlar-konsultatsiya" buttonLabel="Maslahat olish" layout="inline" />
+          <CallbackForm fx source="narxlar-konsultatsiya" buttonLabel="Maslahat olish" layout="inline" />
         </div>
       </Section>
     </>
