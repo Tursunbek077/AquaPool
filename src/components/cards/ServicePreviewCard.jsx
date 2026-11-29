@@ -227,7 +227,7 @@ export default function ServicePreviewCard({ service, preview }) {
   const theme = THEMES[fx]
   const arrow = (
     <ArrowRight
-      className="-ml-1.5 size-3.5 w-0 opacity-0 transition-all duration-300 group-hover:ml-0 group-hover:w-3.5 group-hover:opacity-100"
+      className="-ml-1.5 size-3.5 w-0 opacity-0 transition-all duration-300 group-hover:ml-0 group-hover:w-3.5 group-hover:opacity-100 max-sm:hidden"
       aria-hidden="true"
     />
   )
@@ -326,10 +326,10 @@ export default function ServicePreviewCard({ service, preview }) {
             ))}
           </ul>
 
-          <div className="mt-auto flex items-end justify-between gap-2 pt-3 sm:gap-3 sm:pt-4">
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2 pt-3 sm:flex-nowrap sm:gap-3 sm:pt-4">
             <p>
               <span className="block text-[11px] text-navy-500 sm:text-xs">{priceLabel}</span>
-              <span className="block origin-left whitespace-nowrap font-display text-base font-extrabold text-ocean-700 transition-transform duration-300 group-hover:scale-110 sm:text-xl">
+              <span className="block whitespace-nowrap font-display text-base font-extrabold text-ocean-700 sm:text-xl">
                 {formatPrice(service.price)} {service.priceNote}
               </span>
             </p>
@@ -338,7 +338,7 @@ export default function ServicePreviewCard({ service, preview }) {
                 as={Link}
                 to={`/jadval?xizmat=${service.id}`}
                 size="xs"
-                className="shrink-0 whitespace-nowrap group-hover:shadow-[0_6px_16px_rgb(8_126_139/0.45)]"
+                className="ml-auto shrink-0 whitespace-nowrap group-hover:shadow-[0_6px_16px_rgb(8_126_139/0.45)]"
                 rightIcon={arrow}
               >
                 Bron qilish
@@ -349,7 +349,7 @@ export default function ServicePreviewCard({ service, preview }) {
                 to="/aloqa"
                 variant="soft"
                 size="xs"
-                className="shrink-0 whitespace-nowrap"
+                className="ml-auto shrink-0 whitespace-nowrap"
                 rightIcon={arrow}
               >
                 Batafsil
