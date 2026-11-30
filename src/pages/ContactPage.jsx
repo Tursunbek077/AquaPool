@@ -1,22 +1,35 @@
 import { useState } from 'react'
-import { Clock, Mail, MapPin, Phone } from 'lucide-react'
-import { Accordion, Badge, Button, Card, Input, PageHeader, Section, SectionHeading, Textarea } from '../components/common'
+import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react'
+import ContactCard from '../components/cards/ContactCard'
+import { Accordion, Badge, Button, Card, Input, MobileCarousel, PageHeader, Section, SectionHeading, Textarea } from '../components/common'
 import { initialFaq } from '../data/initialFaq'
 import { siteInfo } from '../data/siteInfo'
 import { sendContactMessage } from '../services/contactService'
 import { formatPhoneInput } from '../utils/formatters'
 import { isFilled, isValidUzPhone } from '../utils/validators'
 
+// id: ContactCard mavzusi (address | phone | email | hours)
 const CONTACTS = [
-  { icon: MapPin, label: 'Manzil', value: siteInfo.address },
-  { icon: Phone, label: 'Telefon', value: siteInfo.phone, href: siteInfo.phoneHref },
-  { icon: Mail, label: 'Email', value: siteInfo.email, href: `mailto:${siteInfo.email}` },
-  { icon: Clock, label: 'Ish vaqti', value: siteInfo.workHours.replace('Har kuni: ', 'Har kuni, ') },
+  { id: 'address', icon: MapPin, label: 'Manzil', value: siteInfo.address },
+  { id: 'phone', icon: Phone, label: 'Telefon', value: siteInfo.phone, href: siteInfo.phoneHref },
+  { id: 'email', icon: Mail, label: 'Email', value: siteInfo.email, href: `mailto:${siteInfo.email}` },
+  { id: 'hours', icon: Clock, label: 'Ish vaqti', value: siteInfo.workHours.replace('Har kuni: ', 'Har kuni, ') },
+]
+
+// Muvaffaqiyat konfettisi
+const CONFETTI = [
+  { left: '8%', color: '#fbbf24', dx: 14, delay: 0 },
+  { left: '24%', color: '#22d3ee', dx: -10, delay: 200 },
+  { left: '40%', color: '#34d399', dx: 12, delay: 450 },
+  { left: '56%', color: '#fbbf24', dx: -14, delay: 100 },
+  { left: '72%', color: '#22d3ee', dx: 10, delay: 350 },
+  { left: '88%', color: '#34d399', dx: -12, delay: 250 },
 ]
 
 const MAP_SRC = `https://maps.google.com/maps?q=${encodeURIComponent('Amir Temur shoh ko\'chasi 45, Yunusobod, Toshkent')}&z=15&output=embed`
 
 const EMPTY = { name: '', phone: '', message: '' }
+const FOCUS_GLOW = 'focus:shadow-[0_0_0_4px_rgb(8_126_139/0.15)]'
 
 function ContactForm() {
   const [values, setValues] = useState(EMPTY)
@@ -44,10 +57,23 @@ function ContactForm() {
 
   if (status === 'done') {
     return (
-      <div role="status" className="rounded-2xl bg-success-50 p-6 text-success-600">
-        <p className="font-display text-lg font-bold">Rahmat! Xabaringiz qabul qilindi.</p>
-        <p className="mt-1 text-sm">Administratorimiz tez orada siz bilan bog'lanadi.</p>
-        <Button variant="soft" size="sm" className="mt-4" onClick={() => setStatus('idle')}>
+      <div role="status" className="relative overflow-hidden rounded-2xl bg-success-50 p-5 text-success-600 sm:p-6">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {CONFETTI.map(({ left, color, dx, delay }) => (
+            <span
+              key={left}
+              style={{ left, backgroundColor: color, '--dx': `${dx}px`, animationDelay: `${delay}ms`, animationIterationCount: 2 }}
+              className="absolute top-0 h-2 w-1.5 rounded-[1px] opacity-0 motion-safe:animate-confetti"
+            />
+          ))}
+        </span>
+        <span aria-hidden="true" className="relative mb-2 inline-flex">
+          <span className="absolute inset-0 rounded-full border-2 border-success-600 motion-safe:animate-ripple" />
+          <CheckCircle2 className="relative size-9 motion-safe:animate-pop-in" />
+        </span>
+        <p className="relative font-display text-lg font-bold">Rahmat! Xabaringiz qabul qilindi.</p>
+        <p className="relative mt-1 text-sm">Administratorimiz tez orada siz bilan bog'lanadi.</p>
+        <Button variant="soft" size="sm" className="relative mt-4" onClick={() => setStatus('idle')}>
           Yana xabar yozish
         </Button>
       </div>
@@ -55,13 +81,14 @@ function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 sm:gap-4">
       <Input
         label="Ismingiz"
         autoComplete="name"
         value={values.name}
         onChange={(e) => setField('name', e.target.value)}
         error={errors.name}
+        inputClassName={FOCUS_GLOW}
       />
       <Input
         label="Telefon raqamingiz"
@@ -72,6 +99,7 @@ function ContactForm() {
         value={values.phone}
         onChange={(e) => setField('phone', formatPhoneInput(e.target.value))}
         error={errors.phone}
+        inputClassName={FOCUS_GLOW}
       />
       <Textarea
         label="Xabar"
@@ -79,8 +107,18 @@ function ContactForm() {
         onChange={(e) => setField('message', e.target.value)}
         error={errors.message}
       />
-      <Button type="submit" loading={status === 'sending'} size="lg">
-        Xabarni yuborish
+      <Button
+        type="submit"
+        loading={status === 'sending'}
+        size="lg"
+        rightIcon={<Send className="size-4 transition-transform duration-300 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-0.5" />}
+        className="group/btn relative overflow-hidden motion-safe:animate-glow-pulse active:not-disabled:scale-95"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/btn:motion-safe:animate-sweep"
+        />
+        <span className="relative">Xabarni yuborish</span>
       </Button>
     </form>
   )
@@ -100,41 +138,48 @@ export default function ContactPage() {
       />
 
       <Section tone="aqua" className="pt-6 sm:pt-8">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CONTACTS.map(({ icon: Icon, label, value, href }) => (
-            <Card key={label} className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-navy-500">{label}</p>
-                {href ? (
-                  <a href={href} className="mt-0.5 block text-sm font-semibold transition-colors hover:text-ocean-700">
-                    {value}
-                  </a>
-                ) : (
-                  <p className="mt-0.5 text-sm font-semibold">{value}</p>
-                )}
-              </div>
-            </Card>
+        <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-4" itemClassName="w-[78%]">
+          {CONTACTS.map((item) => (
+            <ContactCard key={item.id} item={item} />
           ))}
-        </div>
+        </MobileCarousel>
 
-        <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-          <div className="overflow-hidden rounded-2xl border border-aqua-300 shadow-card">
+        <div className="mt-5 grid gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-[1.3fr_1fr]">
+          <div className="group relative overflow-hidden rounded-2xl border border-aqua-300 shadow-card transition-[box-shadow,border-color] duration-300 hover:border-ocean-300 hover:shadow-pop">
             <iframe
               title="AquaPool markazi xaritada"
               src={MAP_SRC}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="h-80 w-full border-0 lg:h-full lg:min-h-[26rem]"
+              className="h-56 w-full border-0 sm:h-80 lg:h-full lg:min-h-[26rem]"
             />
+            {/* Xarita ustida suzib turuvchi joylashuv nishoni (bosishga halaqit bermaydi) */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-navy-900 shadow-pop backdrop-blur motion-safe:animate-float"
+            >
+              <span className="relative inline-flex size-2.5">
+                <span className="absolute inset-0 rounded-full bg-ocean-600 motion-safe:animate-ripple" />
+                <span className="relative size-2.5 rounded-full bg-ocean-600" />
+              </span>
+              AquaPool · Yunusobod
+            </span>
           </div>
-          <Card padding="lg">
-            <h2 className="text-2xl font-extrabold tracking-tight">Fikr-mulohaza qoldiring</h2>
-            <p className="mb-5 mt-1 text-sm text-navy-500">Xabaringizga tez orada javob beramiz.</p>
-            <ContactForm />
-          </Card>
+
+          {/* Forma: maydonga fokus berilganda yoki ustiga kelinganda aylanuvchi nur chegarasi */}
+          <div className="group/form relative">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-0.5 overflow-hidden rounded-[18px] opacity-0 transition-opacity duration-300 group-focus-within/form:opacity-100 group-hover/form:opacity-100"
+            >
+              <span className="absolute left-1/2 top-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0%,rgb(8_126_139)_22%,rgb(34_211_238)_38%,transparent_55%)] motion-safe:animate-orbit" />
+            </span>
+            <Card padding="none" className="relative h-full p-4 sm:p-8">
+              <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Fikr-mulohaza qoldiring</h2>
+              <p className="mb-4 mt-1 text-[13px] text-navy-500 sm:mb-5 sm:text-sm">Xabaringizga tez orada javob beramiz.</p>
+              <ContactForm />
+            </Card>
+          </div>
         </div>
       </Section>
 
