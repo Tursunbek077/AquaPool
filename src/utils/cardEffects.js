@@ -6,32 +6,39 @@
 // va u `hover:` / `group-hover:` effektlarini yoqadi (index.css dagi `@custom-variant hover`). Karta markazdan
 // chiqqach effekt o'chadi, shuning uchun bir vaqtda faqat markazdagi karta "jonlanadi".
 
-let activeObserver
+// Ikkita kuzatuvchi: oddiy (balandlikning 10% li tor "chiziq") va ingichka (aynan markaz chizig'i).
+// Ingichka rejim past elementlar (to'lov qatorlari kabi) uchun: bir vaqtda faqat bittasi jonlanadi.
+const observers = {}
 
-function getActiveObserver() {
-  if (activeObserver || typeof IntersectionObserver === 'undefined') return activeObserver
-  activeObserver = new IntersectionObserver(
+function getActiveObserver(line) {
+  const key = line ? 'line' : 'band'
+  if (observers[key] || typeof IntersectionObserver === 'undefined') return observers[key]
+  observers[key] = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => entry.target.toggleAttribute('data-active', entry.isIntersecting))
     },
-    // Ekran markazidagi tor "chiziq": tik -45% (balandlikning 10%), yon -30% (karuselda faqat markazdagi karta)
-    { rootMargin: '-45% -30% -45% -30%', threshold: 0 },
+    // Tik: oddiy -45% (balandlikning 10%) yoki ingichka -50% (chiziq); yon -30% (karuselda faqat markazdagi karta)
+    { rootMargin: line ? '-50% -30% -50% -30%' : '-45% -30% -45% -30%', threshold: 0 },
   )
-  return activeObserver
+  return observers[key]
 }
 
 // `ref` callback: faqat hover yo'q qurilmalarda ishlaydi. React 19: qaytgan funksiya tozalash uchun.
-function watchActive(node) {
-  if (!node || typeof window === 'undefined' || !window.matchMedia('(hover: none)').matches) return undefined
-  const observer = getActiveObserver()
-  observer?.observe(node)
-  return () => {
-    observer?.unobserve(node)
-    node.removeAttribute('data-active')
+function makeWatchActive(line) {
+  return function watchActive(node) {
+    if (!node || typeof window === 'undefined' || !window.matchMedia('(hover: none)').matches) return undefined
+    const observer = getActiveObserver(line)
+    observer?.observe(node)
+    return () => {
+      observer?.unobserve(node)
+      node.removeAttribute('data-active')
+    }
   }
 }
 
-export function createTiltHandlers(maxDeg = 9) {
+// options.line: true bo'lsa, past elementlar uchun ingichka markaz chizig'i ishlatiladi
+export function createTiltHandlers(maxDeg = 9, { line = false } = {}) {
+  const watchActive = makeWatchActive(line)
   function onPointerMove(event) {
     if (event.pointerType && event.pointerType !== 'mouse') return
     const card = event.currentTarget
