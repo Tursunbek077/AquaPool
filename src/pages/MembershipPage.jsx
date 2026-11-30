@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CircleCheck, Crown } from 'lucide-react'
-import { Button, Card } from '../components/common'
+import { Button, EmptyState } from '../components/common'
 import MembershipCard from '../components/customer/MembershipCard'
 import MembershipRequestForm from '../components/customer/MembershipRequestForm'
 import PaymentsList from '../components/customer/PaymentsList'
@@ -52,15 +52,15 @@ export default function MembershipPage() {
   const activeUploadItem = uploadItem ? (payments.find((item) => item.key === uploadItem.key) ?? uploadItem) : null
 
   return (
-    <div className="flex flex-col gap-10">
-      <section aria-labelledby="membership-title" className="flex flex-col gap-5">
-        <h2 id="membership-title" className="text-2xl font-extrabold tracking-tight">
+    <div className="flex flex-col gap-8 sm:gap-10">
+      <section aria-labelledby="membership-title" className="flex flex-col gap-4 sm:gap-5">
+        <h2 id="membership-title" className="text-xl font-extrabold tracking-tight sm:text-2xl">
           A'zolik
         </h2>
 
         {justRequested && current && (
-          <p role="status" className="flex gap-2 rounded-xl bg-success-50 p-3 text-sm font-semibold text-success-600">
-            <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p role="status" className="flex gap-2 rounded-xl bg-success-50 p-3 text-[13px] font-semibold text-success-600 motion-safe:animate-fade-up sm:text-sm">
+            <CircleCheck className="mt-0.5 size-4 shrink-0 motion-safe:animate-pop-in" aria-hidden="true" />
             So'rovingiz yuborildi. Administrator to'lovni tasdiqlagach a'zolik faollashadi.
           </p>
         )}
@@ -86,22 +86,22 @@ export default function MembershipPage() {
           <MembershipCard membership={current} state={state} visits={visits} />
         ) : (
           !showRequestForm && (
-            <Card tone="soft" padding="lg" className="flex flex-col items-center text-center">
-              <Crown className="size-10 text-ocean-600/60" aria-hidden="true" />
-              <p className="mt-3 font-display text-xl font-bold">Faol a'zolik yo'q</p>
-              <p className="mt-1 max-w-md text-sm text-navy-500">
-                A'zolik bilan har bir tashrif arzonroq. Tariflarni solishtirib, o'zingizga mosini tanlang.
-              </p>
-              <Button as={Link} to="/narxlar" className="mt-4">
-                Tariflarni ko'rish
-              </Button>
-            </Card>
+            <EmptyState
+              icon={Crown}
+              title="Faol a'zolik yo'q"
+              text="A'zolik bilan har bir tashrif arzonroq. Tariflarni solishtirib, o'zingizga mosini tanlang."
+              action={
+                <Button as={Link} to="/narxlar">
+                  Tariflarni ko'rish
+                </Button>
+              }
+            />
           )
         )}
       </section>
 
-      <section aria-labelledby="payments-title" className="flex flex-col gap-5">
-        <h2 id="payments-title" className="text-2xl font-extrabold tracking-tight">
+      <section aria-labelledby="payments-title" className="flex flex-col gap-4 sm:gap-5">
+        <h2 id="payments-title" className="text-xl font-extrabold tracking-tight sm:text-2xl">
           To'lovlar tarixi
         </h2>
         <PaymentsList items={payments} onUpload={setUploadItem} />

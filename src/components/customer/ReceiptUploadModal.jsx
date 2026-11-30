@@ -61,8 +61,8 @@ export default function ReceiptUploadModal({ item, onClose, onSaved }) {
         tekshirib, to'lovni tasdiqlaydi.
       </p>
 
-      <label className="mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-aqua-400 bg-aqua-100 p-5 text-center transition-colors hover:border-ocean-300">
-        <ImageUp className="size-7 text-ocean-600" aria-hidden="true" />
+      <label className="group mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-aqua-400 bg-aqua-100 p-4 text-center transition-[border-color,background-color,box-shadow] duration-300 hover:border-ocean-400 hover:bg-white hover:shadow-card has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ocean-600/40 sm:p-5">
+        <ImageUp className="size-7 text-ocean-600 group-hover:motion-safe:animate-hop" aria-hidden="true" />
         <span className="text-sm font-bold">{busy ? 'Yuklanmoqda...' : preview ? 'Boshqa rasm tanlash' : 'Rasm tanlash'}</span>
         <span className="text-xs text-navy-500">JPG, PNG yoki WEBP, 8 MB gacha</span>
         <input type="file" accept="image/*" onChange={handleFile} className="sr-only" aria-label="Chek rasmini tanlash" />
@@ -70,7 +70,12 @@ export default function ReceiptUploadModal({ item, onClose, onSaved }) {
 
       {preview && (
         <figure className="mt-4">
-          <img src={preview} alt="Chek rasmi" className="max-h-72 w-full rounded-xl border border-aqua-300 object-contain" />
+          <img
+            key={preview.length}
+            src={preview}
+            alt="Chek rasmi"
+            className="max-h-72 w-full rounded-xl border border-aqua-300 object-contain motion-safe:animate-pop-in"
+          />
           <figcaption className="mt-1 text-center text-xs text-navy-500">
             {picked ? `Yangi rasm: ${picked.name}` : `Yuklangan chek: ${item.receipt.name}`}
           </figcaption>
