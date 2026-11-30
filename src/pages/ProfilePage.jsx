@@ -1,13 +1,51 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { CircleCheck, KeyRound, LogOut, Trash2, Upload } from 'lucide-react'
+import { CircleCheck, KeyRound, LogOut, Save, Trash2, Upload } from 'lucide-react'
 import { Button, Card, Input } from '../components/common'
+import { useInView } from '../hooks/useInView'
 import { useProfile } from '../hooks/useProfile'
+import { cn } from '../utils/cn'
 import { formatPhoneInput, initialsOf } from '../utils/formatters'
 import { readImageAsDataURL } from '../utils/image'
 import { isFilled, isValidUzPhone } from '../utils/validators'
 
 const MIN_PASSWORD_LENGTH = 8
+const FOCUS_GLOW = 'focus:shadow-[0_0_0_4px_rgb(8_126_139/0.15)]'
+
+// Profil kartasi: maydonga fokus berilganda yoki ustiga kelinganda aylanuvchi nur chegarasi.
+function ProfileCard({ tone = 'light', children }) {
+  return (
+    <div className="group/form relative">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-0.5 overflow-hidden rounded-[18px] opacity-0 transition-opacity duration-300 group-focus-within/form:opacity-100 group-hover/form:opacity-100"
+      >
+        <span className="absolute left-1/2 top-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0%,rgb(8_126_139)_22%,rgb(34_211_238)_38%,transparent_55%)] motion-safe:animate-orbit" />
+      </span>
+      <Card tone={tone} padding="none" className="relative h-full p-4 sm:p-8">
+        {children}
+      </Card>
+    </div>
+  )
+}
+
+// Saqlash tugmasi uchun umumiy: nur va yaltirash, ustiga kelganda ikonka siljiydi
+function SweepButton({ children, icon: Icon, variant, className, ...rest }) {
+  return (
+    <Button
+      variant={variant}
+      leftIcon={<Icon className="size-4 transition-transform duration-300 group-hover/btn:scale-110" />}
+      className={cn('group/btn relative overflow-hidden active:not-disabled:scale-95', className)}
+      {...rest}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/btn:motion-safe:animate-sweep"
+      />
+      <span className="relative">{children}</span>
+    </Button>
+  )
+}
 
 function PersonalCard() {
   const { profile, save } = useProfile()
@@ -54,23 +92,38 @@ function PersonalCard() {
   }
 
   return (
-    <Card padding="lg">
-      <h2 className="text-xl font-extrabold tracking-tight">Shaxsiy ma'lumotlar</h2>
+    <ProfileCard>
+      <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">Shaxsiy ma'lumotlar</h2>
 
-      <div className="mt-5 flex flex-wrap items-center gap-4">
-        {profile.avatar ? (
-          <img src={profile.avatar} alt="Profil rasmi" className="size-20 rounded-full border border-aqua-300 object-cover" />
-        ) : (
+      <div className="mt-4 flex flex-wrap items-center gap-4 sm:mt-5">
+        {/* Rasm: atrofida halqa tarqaladi, ustiga kelganda aylanuvchi nur chegarasi */}
+        <div className="group/avatar relative size-16 shrink-0 sm:size-20">
+          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-ocean-600/30 motion-safe:animate-ripple" />
           <span
             aria-hidden="true"
-            className="flex size-20 items-center justify-center rounded-full bg-ocean-600 font-display text-2xl font-extrabold text-white"
+            className="pointer-events-none absolute -inset-1 overflow-hidden rounded-full opacity-0 transition-opacity duration-300 group-hover/avatar:opacity-100"
           >
-            {initialsOf(profile.name)}
+            <span className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0%,rgb(8_126_139)_30%,rgb(34_211_238)_50%,transparent_70%)] motion-safe:animate-orbit" />
           </span>
-        )}
+          {profile.avatar ? (
+            <img
+              key={profile.avatar.length}
+              src={profile.avatar}
+              alt="Profil rasmi"
+              className="relative size-full rounded-full border-2 border-white object-cover shadow-card motion-safe:animate-pop-in"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="relative flex size-full items-center justify-center rounded-full border-2 border-white bg-ocean-600 font-display text-xl font-extrabold text-white shadow-card sm:text-2xl"
+            >
+              {initialsOf(profile.name)}
+            </span>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
-          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-aqua-300 px-3 text-sm font-semibold transition-colors hover:bg-aqua-400">
-            <Upload className="size-4" aria-hidden="true" />
+          <label className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-aqua-300 px-3 text-sm font-semibold transition-[background-color,box-shadow,translate] duration-300 hover:-translate-y-0.5 hover:bg-aqua-400 hover:shadow-card has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ocean-600/40 sm:h-9">
+            <Upload className="size-4 group-hover:motion-safe:animate-hop" aria-hidden="true" />
             Rasm tanlash
             <input type="file" accept="image/*" onChange={handleAvatar} className="sr-only" aria-label="Profil rasmini tanlash" />
           </label>
@@ -82,13 +135,14 @@ function PersonalCard() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-3 sm:mt-6 sm:gap-4">
         <Input
           label="Ism va familiyangiz (F.I.Sh.)"
           autoComplete="name"
           value={values.name}
           onChange={(e) => setValues((prev) => ({ ...prev, name: e.target.value }))}
           error={errors.name}
+          inputClassName={FOCUS_GLOW}
         />
         <Input
           label="Telefon raqamingiz"
@@ -99,21 +153,34 @@ function PersonalCard() {
           onChange={(e) => setValues((prev) => ({ ...prev, phone: formatPhoneInput(e.target.value) }))}
           error={errors.phone}
           hint="Bronlaringiz shu raqam bo'yicha topiladi. O'zgartirsangiz, eski raqamdagi bronlar ko'rinmay qoladi."
+          inputClassName={FOCUS_GLOW}
         />
         {message.text && (
           <p
+            key={message.text}
             role={message.type === 'error' ? 'alert' : 'status'}
-            className={`flex items-center gap-2 text-sm font-semibold ${message.type === 'error' ? 'text-danger-600' : 'text-success-600'}`}
+            className={`flex items-center gap-2 text-sm font-semibold motion-safe:animate-fade-up ${message.type === 'error' ? 'text-danger-600' : 'text-success-600'}`}
           >
-            {message.type === 'ok' && <CircleCheck className="size-4" aria-hidden="true" />}
+            {message.type === 'ok' && <CircleCheck className="size-4 motion-safe:animate-pop-in" aria-hidden="true" />}
             {message.text}
           </p>
         )}
-        <Button type="submit" className="self-start">
+        <SweepButton type="submit" icon={Save} className="self-start">
           Saqlash
-        </Button>
+        </SweepButton>
       </form>
-    </Card>
+    </ProfileCard>
+  )
+}
+
+// Parol uzunligi shkalasi: 8 ta belgiga to'lganda yashil bo'ladi (faqat ko'rsatma, qoida o'zgarmagan)
+function LengthMeter({ length }) {
+  const ratio = Math.min(length / MIN_PASSWORD_LENGTH, 1)
+  const color = ratio >= 1 ? 'bg-emerald-500' : ratio >= 0.5 ? 'bg-amber-500' : 'bg-red-400'
+  return (
+    <div aria-hidden="true" className="-mt-1.5 h-1 overflow-hidden rounded-full bg-aqua-200">
+      <div style={{ width: `${ratio * 100}%` }} className={`h-full rounded-full transition-[width,background-color] duration-300 ${color}`} />
+    </div>
   )
 }
 
@@ -138,14 +205,17 @@ function SecurityCard() {
   }
 
   return (
-    <Card padding="lg">
-      <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
-        <KeyRound className="size-5 text-ocean-600" aria-hidden="true" />
+    <ProfileCard>
+      <h2 className="group flex items-center gap-2 text-lg font-extrabold tracking-tight sm:text-xl">
+        <KeyRound
+          className="size-5 text-ocean-600 transition-transform duration-300 group-hover/form:rotate-12 group-hover/form:motion-safe:animate-wiggle"
+          aria-hidden="true"
+        />
         Xavfsizlik
       </h2>
-      <p className="mt-1 text-sm text-navy-500">Parolni o'zgartirish.</p>
+      <p className="mt-1 text-[13px] text-navy-500 sm:text-sm">Parolni o'zgartirish.</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-3 sm:mt-5 sm:gap-4">
         <Input
           label="Joriy parol"
           type="password"
@@ -153,6 +223,7 @@ function SecurityCard() {
           value={values.current}
           onChange={(e) => setValues((prev) => ({ ...prev, current: e.target.value }))}
           error={errors.current}
+          inputClassName={FOCUS_GLOW}
         />
         <Input
           label="Yangi parol"
@@ -161,7 +232,9 @@ function SecurityCard() {
           value={values.next}
           onChange={(e) => setValues((prev) => ({ ...prev, next: e.target.value }))}
           error={errors.next}
+          inputClassName={FOCUS_GLOW}
         />
+        {values.next && <LengthMeter length={values.next.length} />}
         <Input
           label="Yangi parolni takrorlang"
           type="password"
@@ -169,24 +242,31 @@ function SecurityCard() {
           value={values.repeat}
           onChange={(e) => setValues((prev) => ({ ...prev, repeat: e.target.value }))}
           error={errors.repeat}
+          inputClassName={FOCUS_GLOW}
         />
         {sent && (
-          <p role="status" className="rounded-xl bg-warning-50 p-3 text-sm text-warning-600">
+          <p role="status" className="rounded-xl bg-warning-50 p-3 text-[13px] text-warning-600 motion-safe:animate-fade-up sm:text-sm">
             Parol shakli to'g'ri, lekin hozircha o'zgartirilmadi: parol tizimi (login) hali ulanmagan. U keyingi bosqichda
             ishga tushadi.
           </p>
         )}
-        <Button type="submit" variant="dark" className="self-start">
+        <SweepButton type="submit" variant="dark" icon={KeyRound} className="self-start">
           Parolni o'zgartirish
-        </Button>
+        </SweepButton>
       </form>
-    </Card>
+    </ProfileCard>
   )
 }
 
 export default function ProfilePage() {
   const { clear } = useProfile()
   const navigate = useNavigate()
+  // Kartalar ekranga kirganda birin-ketin chiqadi (harakatni kamaytirish yoqilgan bo'lsa yo'q)
+  const [ref, inView] = useInView()
+  const reveal = (ms) => ({
+    style: { animationDelay: `${ms}ms` },
+    className: inView ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0',
+  })
 
   function handleSignOut() {
     clear()
@@ -194,19 +274,30 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <PersonalCard />
-      <div className="flex flex-col gap-6">
-        <SecurityCard />
-        <Card tone="soft" padding="lg">
-          <h2 className="text-xl font-extrabold tracking-tight">Profildan chiqish</h2>
-          <p className="mb-4 mt-1 text-sm text-navy-500">
-            Bu qurilmadan ism va telefoningiz o'chiriladi. Bronlaringiz saqlanib qoladi: qayta kirganingizda ko'rasiz.
-          </p>
-          <Button variant="soft" onClick={handleSignOut} leftIcon={<LogOut className="size-4" />}>
-            Chiqish
-          </Button>
-        </Card>
+    <div ref={ref} className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+      <div {...reveal(0)}>
+        <PersonalCard />
+      </div>
+      <div className="flex flex-col gap-4 sm:gap-6">
+        <div {...reveal(150)}>
+          <SecurityCard />
+        </div>
+        <div {...reveal(300)}>
+          <ProfileCard tone="soft">
+            <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">Profildan chiqish</h2>
+            <p className="mb-4 mt-1 text-[13px] text-navy-500 sm:text-sm">
+              Bu qurilmadan ism va telefoningiz o'chiriladi. Bronlaringiz saqlanib qoladi: qayta kirganingizda ko'rasiz.
+            </p>
+            <Button
+              variant="soft"
+              onClick={handleSignOut}
+              leftIcon={<LogOut className="size-4 transition-transform duration-300 group-hover/btn:translate-x-1" />}
+              className="group/btn"
+            >
+              Chiqish
+            </Button>
+          </ProfileCard>
+        </div>
       </div>
     </div>
   )
