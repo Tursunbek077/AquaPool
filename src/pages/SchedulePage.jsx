@@ -5,9 +5,9 @@ import { BookingStepper, DayTabs, ScheduleFilters, TimeSlotGrid } from '../compo
 import CoachCard from '../components/cards/CoachCard'
 import { FX_BY_COACH } from '../components/cards/coachFxThemes'
 import { Badge, Button, Card, MobileCarousel, PageHeader, Section, SectionHeading } from '../components/common'
-import { initialCoaches } from '../data/initialCoaches'
 import { FREE_CANCEL_HOURS, GENDER_OPTIONS, TIME_BANDS } from '../data/initialSchedule'
 import { useBookings } from '../hooks/useBookings'
+import { getCoaches } from '../services/catalogService'
 import { getScheduleDates, getScheduleServices, getSlotsForDate, inTimeBand, isDateInSchedule, todayISO } from '../services/scheduleService'
 import { createTiltHandlers } from '../utils/cardEffects'
 import { weekdayName } from '../utils/dates'
@@ -15,18 +15,17 @@ import { weekdayName } from '../utils/dates'
 // Telefonda karta ekran markaziga kelganda `data-active` qo'yiladi va hover effekti ishlaydi.
 const { ref: activeRef } = createTiltHandlers()
 
-const SERVICES = getScheduleServices()
 const FILTER_KEYS = ['xizmat', 'murabbiy', 'vaqt', 'jins']
 
 // URL'dan kelgan qiymatlar noto'g'ri bo'lsa (masalan, qo'lda yozilgan) e'tiborga olinmaydi.
-function readFilters(params) {
+function readFilters(params, services, coaches) {
   const xizmat = params.get('xizmat') ?? ''
   const murabbiy = params.get('murabbiy') ?? ''
   const vaqt = params.get('vaqt') ?? ''
   const jins = params.get('jins') ?? ''
   return {
-    xizmat: SERVICES.some((service) => service.id === xizmat) ? xizmat : '',
-    murabbiy: initialCoaches.some((coach) => coach.id === murabbiy) ? murabbiy : '',
+    xizmat: services.some((service) => service.id === xizmat) ? xizmat : '',
+    murabbiy: coaches.some((coach) => coach.id === murabbiy) ? murabbiy : '',
     vaqt: TIME_BANDS.some((band) => band.value === vaqt) ? vaqt : '',
     jins: Object.hasOwn(GENDER_OPTIONS, jins) ? jins : '',
   }
@@ -71,11 +70,13 @@ export default function SchedulePage() {
   const { bookings } = useBookings()
   const [selectedSlotId, setSelectedSlotId] = useState(null)
 
+  const services = getScheduleServices()
+  const coaches = getCoaches()
   const today = todayISO()
   const dates = getScheduleDates()
   const dateParam = searchParams.get('sana') ?? ''
   const date = isDateInSchedule(dateParam) ? dateParam : today
-  const filters = readFilters(searchParams)
+  const filters = readFilters(searchParams, services, coaches)
   const hasFilters = FILTER_KEYS.some((key) => filters[key] !== '')
 
   const allSlots = getSlotsForDate(date, bookings)
@@ -146,8 +147,8 @@ export default function SchedulePage() {
           <DayTabs dates={dates} today={today} selected={date} onSelect={(next) => updateParams({ sana: next === today ? '' : next })} />
           <ScheduleFilters
             value={filters}
-            services={SERVICES}
-            coaches={initialCoaches}
+            services={services}
+            coaches={coaches}
             onChange={updateParams}
             onReset={() => updateParams({ xizmat: '', murabbiy: '', vaqt: '', jins: '' })}
           />
@@ -195,7 +196,7 @@ export default function SchedulePage() {
           description="Har bir murabbiy xalqaro xavfsizlik sertifikatiga va professional sport tajribasiga ega."
         />
         <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-4" itemClassName="w-[86%]">
-          {initialCoaches.map((coach) => (
+          {coaches.map((coach) => (
             <CoachCard key={coach.id} coach={coach} variant="compact" fx={FX_BY_COACH[coach.id]} />
           ))}
         </MobileCarousel>

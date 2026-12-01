@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CircleCheck, Crown } from 'lucide-react'
 import { Button, EmptyState } from '../components/common'
@@ -10,10 +10,17 @@ import { initialMemberships } from '../data/initialServices'
 import { useBookings } from '../hooks/useBookings'
 import { useProfile } from '../hooks/useProfile'
 import { bookingsOfPhone } from '../services/bookingService'
-import { getCurrentMembership, loadMemberships, membershipState, membershipVisits } from '../services/membershipService'
+import {
+  getCurrentMembership,
+  loadMemberships,
+  membershipState,
+  membershipVisits,
+  syncMembershipsFromSupabase,
+} from '../services/membershipService'
 import { buildPaymentItems } from '../services/paymentService'
 import { loadReceipts } from '../services/receiptService'
 import { todayISO } from '../services/scheduleService'
+import { isSupabaseConfigured } from '../services/supabaseClient'
 
 // A'zolik va to'lovlar: joriy a'zolik, tashriflar limiti, yangi a'zolik so'rovi, to'lovlar tarixi, chek yuklash.
 export default function MembershipPage() {
@@ -24,6 +31,12 @@ export default function MembershipPage() {
   const [receipts, setReceipts] = useState(loadReceipts)
   const [uploadItem, setUploadItem] = useState(null)
   const [justRequested, setJustRequested] = useState(false)
+
+  useEffect(() => {
+    if (isSupabaseConfigured) {
+      syncMembershipsFromSupabase().then(setMemberships).catch(() => {})
+    }
+  }, [])
 
   const today = todayISO()
   const myBookings = bookingsOfPhone(bookings, profile.phone)

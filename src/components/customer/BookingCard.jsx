@@ -1,8 +1,8 @@
 import { CalendarDays, Clock, Info, Sparkle, User, Users } from 'lucide-react'
 import { BOOKING_STATUS_UI, PAYMENT_METHOD_LABELS } from '../../data/bookingStatuses'
-import { initialCoaches } from '../../data/initialCoaches'
 import { FREE_CANCEL_HOURS } from '../../data/initialSchedule'
 import { canCancel } from '../../services/bookingService'
+import { getCoaches } from '../../services/catalogService'
 import { createTiltHandlers } from '../../utils/cardEffects'
 import { cn } from '../../utils/cn'
 import { longDate, weekdayName } from '../../utils/dates'
@@ -71,7 +71,7 @@ function Info2({ icon: Icon, label, iconClass, children }) {
 // Effektlar bron holatiga qarab o'zgaradi (bookingFxThemes.js).
 export default function BookingCard({ booking, upcoming = false, onCancel }) {
   const status = BOOKING_STATUS_UI[booking.status] ?? BOOKING_STATUS_UI.pending
-  const coach = initialCoaches.find((item) => item.id === booking.coachId)
+  const coach = getCoaches().find((item) => item.id === booking.coachId)
   const active = booking.status === 'pending' || booking.status === 'confirmed'
   const cancellable = upcoming && canCancel(booking)
   const fxKey = bookingFxKey(booking.status)

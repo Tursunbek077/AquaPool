@@ -4,6 +4,7 @@
 
 import { YEARLY_DISCOUNT, initialMemberships } from '../data/initialServices'
 import { saveReceiptData } from './receiptService'
+import { isSupabaseConfigured, supabase } from './supabaseClient'
 import { addDays } from '../utils/dates'
 import { isFilled, isValidUzPhone } from '../utils/validators'
 import { todayISO } from './scheduleService'
@@ -83,11 +84,65 @@ export function validateMembershipRequest(input, memberships, today = todayISO()
   return tariff
 }
 
+function mapRowToMembership(row) {
+  return {
+    id: row.id,
+    phone: row.phone,
+    name: row.name,
+    tariffId: row.tariff_id,
+    tariffName: row.tariff_name,
+    billing: row.billing,
+    amount: row.amount,
+    visitsTotal: row.visits_total,
+    method: row.method,
+    status: row.status,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    receiptUrl: row.receipt_url ?? null,
+    createdAt: row.created_at,
+  }
+}
+
+export async function syncMembershipsFromSupabase() {
+  if (!isSupabaseConfigured || !supabase) return loadMemberships()
+  const { data, error } = await supabase.from('memberships').select('*').order('created_at', { ascending: false })
+  if (error || !Array.isArray(data)) return loadMemberships()
+  const mapped = data.map(mapRowToMembership)
+  writeJSON(MEMBERSHIPS_KEY, mapped)
+  return mapped
+}
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export async function requestMembership(input) {
-  const memberships = loadMemberships()
+  const memberships = isSupabaseConfigured ? await syncMembershipsFromSupabase() : loadMemberships()
   const tariff = validateMembershipRequest(input, memberships)
+
+  if (isSupabaseConfigured && supabase) {
+    const { data: authData } = await supabase.auth.getUser()
+    const { data, error } = await supabase
+      .from('memberships')
+      .insert({
+        user_id: authData?.user?.id ?? null,
+        phone: input.phone,
+        name: String(input.name).trim(),
+        tariff_id: tariff.id,
+        tariff_name: tariff.name,
+        billing: input.billing,
+        amount: tariffTotal(tariff, input.billing),
+        visits_total: tariff.visits,
+        method: input.method,
+        status: 'pending',
+      })
+      .select('*')
+      .single()
+    if (error) throw new MembershipError('STORAGE', error.message)
+    const created = mapRowToMembership(data)
+    writeJSON(MEMBERSHIPS_KEY, [created, ...memberships])
+    if (input.receiptDataUrl) await saveReceiptData(`membership:${created.id}`, input.receiptDataUrl, input.receiptName)
+    return created
+  }
+
   const seq = Number(readJSON(MEMBERSHIP_SEQ_KEY, 0)) + 1
 
   const membership = {
@@ -122,10 +177,126 @@ export async function activateMembership(id, startDate = todayISO()) {
   const target = memberships.find((item) => item.id === id)
   if (!target) throw new MembershipError('NOT_FOUND', "A'zolik topilmadi")
   const days = target.billing === 'yearly' ? 365 : 30
+  const endDate = addDays(startDate, days)
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase
+      .from('memberships')
+      .update({ status: 'active', start_date: startDate, end_date: endDate })
+      .eq('id', id)
+    if (error) throw new MembershipError('STORAGE', error.message)
+  }
   const next = memberships.map((item) =>
-    item.id === id ? { ...item, status: 'active', startDate, endDate: addDays(startDate, days) } : item,
+    item.id === id ? { ...item, status: 'active', startDate, endDate } : item,
   )
   if (!writeJSON(MEMBERSHIPS_KEY, next)) throw new MembershipError('STORAGE', "Saqlab bo'lmadi")
+}
+
+// Admin: a'zolik so'rovini rad etish
+export async function rejectMembership(id) {
+  const memberships = loadMemberships()
+  if (!memberships.some((item) => item.id === id)) throw new MembershipError('NOT_FOUND', "A'zolik topilmadi")
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('memberships').update({ status: 'rejected' }).eq('id', id)
+    if (error) throw new MembershipError('STORAGE', error.message)
+  }
+  const next = memberships.map((item) => (item.id === id ? { ...item, status: 'rejected' } : item))
+  if (!writeJSON(MEMBERSHIPS_KEY, next)) throw new MembershipError('STORAGE', "Saqlab bo'lmadi")
+}
+
+// Admin: faol yoki tugagan a'zolik muddatini qo'shimcha kunlarga uzaytirish
+export async function extendMembership(id, extraDays = 30) {
+  const memberships = loadMemberships()
+  const target = memberships.find((item) => item.id === id)
+  if (!target) throw new MembershipError('NOT_FOUND', "A'zolik topilmadi")
+  const today = todayISO()
+  const baseEnd = target.endDate && target.endDate > today ? target.endDate : today
+  const startDate = target.startDate || today
+  const endDate = addDays(baseEnd, extraDays)
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase
+      .from('memberships')
+      .update({ status: 'active', start_date: startDate, end_date: endDate })
+      .eq('id', id)
+    if (error) throw new MembershipError('STORAGE', error.message)
+  }
+  const next = memberships.map((item) =>
+    item.id === id
+      ? {
+          ...item,
+          status: 'active',
+          startDate,
+          endDate,
+        }
+      : item,
+  )
+  if (!writeJSON(MEMBERSHIPS_KEY, next)) throw new MembershipError('STORAGE', "Saqlab bo'lmadi")
+}
+
+// Admin: mijozga a'zolik paketini qo'lda biriktirish va darhol faollashtirish
+export async function assignMembership({ name, phone, tariffId, billing = 'monthly', method = 'onsite', startDate = todayISO() }) {
+  const memberships = isSupabaseConfigured ? await syncMembershipsFromSupabase() : loadMemberships()
+  const tariff = initialMemberships.find((item) => item.id === tariffId)
+  if (!tariff) throw new MembershipError('TARIFF', 'Tarif topilmadi')
+  if (!BILLING_PERIODS.includes(billing)) throw new MembershipError('BILLING', "To'lov davrini tanlang")
+  if (!isFilled(name ?? '', 2)) throw new MembershipError('NAME', 'Mijoz ismini kiriting')
+  if (!isValidUzPhone(phone ?? '')) throw new MembershipError('PHONE', "Telefon raqamni to'liq kiriting")
+
+  const days = billing === 'yearly' ? 365 : 30
+  const endDate = addDays(startDate, days)
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('memberships')
+      .insert({
+        phone,
+        name: String(name).trim(),
+        tariff_id: tariff.id,
+        tariff_name: tariff.name,
+        billing,
+        amount: tariffTotal(tariff, billing),
+        visits_total: tariff.visits,
+        method,
+        status: 'active',
+        start_date: startDate,
+        end_date: endDate,
+      })
+      .select('*')
+      .single()
+    if (error) throw new MembershipError('STORAGE', error.message)
+    const created = mapRowToMembership(data)
+    writeJSON(MEMBERSHIPS_KEY, [created, ...memberships])
+    return created
+  }
+
+  const seq = Number(readJSON(MEMBERSHIP_SEQ_KEY, 0)) + 1
+  const created = {
+    id: seq,
+    phone,
+    name: String(name).trim(),
+    tariffId: tariff.id,
+    tariffName: tariff.name,
+    billing,
+    amount: tariffTotal(tariff, billing),
+    visitsTotal: tariff.visits,
+    method,
+    status: 'active',
+    startDate,
+    endDate,
+    createdAt: new Date().toISOString(),
+  }
+
+  // Avvalgi kutilayotgan yoki faol a'zolik bo'lsa o'rniga yangisini qo'yish uchun avvalgilarini expired qilamiz
+  const digits = digitsOnly(phone)
+  const updated = memberships.map((item) =>
+    digitsOnly(item.phone) === digits && ['pending', 'active'].includes(membershipState(item, startDate))
+      ? { ...item, status: 'expired', endDate: startDate }
+      : item,
+  )
+  if (!writeJSON(MEMBERSHIPS_KEY, [created, ...updated])) {
+    throw new MembershipError('STORAGE', "Saqlab bo'lmadi")
+  }
+  writeJSON(MEMBERSHIP_SEQ_KEY, seq)
+  return created
 }
 
 // Qolgan tashriflar: a'zolik boshlanganidan beri o'tgan TASDIQLANGAN bronlardagi kishilar soni sarflangan hisoblanadi

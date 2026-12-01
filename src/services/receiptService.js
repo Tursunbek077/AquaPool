@@ -1,7 +1,8 @@
 // To'lov cheklari (karta o'tkazmasi skrinshoti). Kalit: "booking:<id>" yoki "membership:<id>".
-// Hozircha localStorage; 6-bosqichda Supabase Storage'ga o'tadi.
+// .env da Supabase bo'lsa Storage ('receipts' bucket) ga ham yuklanadi, aks holda localStorage.
 
 import { readImageAsDataURL } from '../utils/image'
+import { isSupabaseConfigured, supabase } from './supabaseClient'
 
 const RECEIPTS_KEY = 'aquapool_receipts'
 
@@ -15,6 +16,32 @@ export function loadReceipts() {
   }
 }
 
+async function uploadToSupabaseStorage(key, dataUrl) {
+  if (!isSupabaseConfigured || !supabase || !dataUrl?.startsWith('data:')) return null
+  try {
+    const blob = await (await fetch(dataUrl)).blob()
+    const path = `${key.replace(':', '/')}-${Date.now()}.jpg`
+    const { error } = await supabase.storage.from('receipts').upload(path, blob, {
+      contentType: 'image/jpeg',
+      upsert: true,
+    })
+    if (error) return null
+    const { data } = supabase.storage.from('receipts').getPublicUrl(path)
+    const publicUrl = data?.publicUrl ?? null
+    if (publicUrl) {
+      const [kind, idStr] = key.split(':')
+      const id = Number(idStr)
+      if (Number.isFinite(id)) {
+        const table = kind === 'booking' ? 'bookings' : kind === 'membership' ? 'memberships' : null
+        if (table) await supabase.from(table).update({ receipt_url: publicUrl }).eq('id', id)
+      }
+    }
+    return publicUrl
+  } catch {
+    return null
+  }
+}
+
 export function saveReceiptData(key, dataUrl, name = 'chek.jpg') {
   const receipts = loadReceipts()
   receipts[key] = { dataUrl, name, uploadedAt: new Date().toISOString() }
@@ -23,6 +50,7 @@ export function saveReceiptData(key, dataUrl, name = 'chek.jpg') {
   } catch {
     throw new Error("Chekni saqlab bo'lmadi: brauzer xotirasi to'lgan. Kichikroq rasm tanlang.")
   }
+  uploadToSupabaseStorage(key, dataUrl).catch(() => {})
   return receipts[key]
 }
 

@@ -4,13 +4,14 @@ import CoachCard from '../components/cards/CoachCard'
 import { FX_BY_COACH } from '../components/cards/coachFxThemes'
 import { Badge, Button, MobileCarousel, PageHeader, Section } from '../components/common'
 import BannerAmbient from '../components/home/BannerAmbient'
-import { initialCoaches } from '../data/initialCoaches'
+import { getCoaches } from '../services/catalogService'
 import { createTiltHandlers } from '../utils/cardEffects'
 
 // Faqat --mx/--my (kursor ortidan yorug'lik) va telefonda markazga kelganda `data-active` kerak.
 const { onPointerMove, onPointerLeave, ref: activeRef } = createTiltHandlers(0)
 
 export default function CoachesPage() {
+  const coaches = getCoaches()
   return (
     <>
       <PageHeader
@@ -25,7 +26,7 @@ export default function CoachesPage() {
 
       <Section tone="aqua" className="pt-6 sm:pt-8">
         <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-4" itemClassName="w-[86%]">
-          {initialCoaches.map((coach) => (
+          {coaches.map((coach) => (
             <CoachCard key={coach.id} coach={coach} fx={FX_BY_COACH[coach.id]} />
           ))}
         </MobileCarousel>

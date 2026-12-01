@@ -11,13 +11,11 @@ const TIME_OPTIONS = TIME_BANDS
 // Figma: maydonlar chegarasiz, ochiq havorang fonda
 const FIELD = 'bg-aqua-100! border-transparent!'
 
-// Jadvalda mashg'uloti bor xizmatlar (boshqalari bo'yicha slot topilmasdi)
-const SERVICE_OPTIONS = getScheduleServices().map((service) => ({ value: service.id, label: service.title }))
-
 // Tezkor bron paneli: tanlovni Jadval sahifasiga query orqali uzatadi (4-bosqichda o'qiladi).
 export default function QuickBooking() {
   const navigate = useNavigate()
-  const [service, setService] = useState(SERVICE_OPTIONS[0].value)
+  const serviceOptions = getScheduleServices().map((s) => ({ value: s.id, label: s.title }))
+  const [service, setService] = useState(serviceOptions[0]?.value ?? '')
   const [date, setDate] = useState(todayISO())
   const [time, setTime] = useState(TIME_OPTIONS[2].value)
 
@@ -34,7 +32,7 @@ export default function QuickBooking() {
           <Select
             label="Xizmat turini tanlang"
             icon={<Droplets className="size-4" />}
-            options={SERVICE_OPTIONS}
+            options={serviceOptions}
             selectClassName={FIELD}
             value={service}
             onChange={(e) => setService(e.target.value)}

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { Menu, Phone, X } from 'lucide-react'
 import { publicNav } from '../../data/navigation'
 import { siteInfo } from '../../data/siteInfo'
+import { useAuth } from '../../hooks/useAuth'
 import { useProfile } from '../../hooks/useProfile'
 import { cn } from '../../utils/cn'
 import { initialsOf } from '../../utils/formatters'
@@ -42,6 +43,7 @@ function Avatar({ profile }) {
 export default function Navbar() {
   const location = useLocation()
   const { profile, isSignedIn } = useProfile()
+  const { isAdmin } = useAuth()
   // Menyu qaysi manzilda ochilgani saqlanadi: sahifa almashsa u o'zi yopilib qoladi
   const locationKey = location.pathname + location.hash
   const [openAt, setOpenAt] = useState(null)
@@ -84,6 +86,11 @@ export default function Navbar() {
           >
             <Phone className="size-4" aria-hidden="true" />
           </a>
+          {isAdmin && (
+            <Button as={Link} to="/admin" variant="soft" size="sm">
+              Admin
+            </Button>
+          )}
           {isSignedIn ? (
             <Link
               to="/kabinet/bronlar"
@@ -147,7 +154,12 @@ export default function Navbar() {
               {siteInfo.phone}
             </a>
             <div className="mt-2 grid grid-cols-2 gap-3">
-              {isSignedIn ? (
+              {isAdmin && (
+            <Button as={Link} to="/admin" variant="soft" size="sm">
+              Admin
+            </Button>
+          )}
+          {isSignedIn ? (
                 <Button as={Link} to="/kabinet/bronlar" variant="soft" fullWidth>
                   Kabinet
                 </Button>

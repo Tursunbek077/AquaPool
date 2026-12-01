@@ -1,6 +1,7 @@
 // Aloqa formalari va "qo'ng'iroq qilib bering" so'rovlari.
-// Hozircha brauzer xotirasida (localStorage) saqlanadi; 6-bosqichda Supabase'ga o'tkaziladi.
-// Sahifalar faqat shu funksiyalarni chaqiradi, shuning uchun almashtirish oson.
+// .env da Supabase bo'lsa PostgreSQL ga yozadi, aks holda localStorage da saqlaydi.
+
+import { isSupabaseConfigured, supabase } from './supabaseClient'
 
 const STORAGE_KEY = 'aquapool_requests'
 
@@ -22,12 +23,50 @@ function writeAll(items) {
 }
 
 async function save(kind, payload) {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('contact_requests')
+      .insert({
+        kind,
+        name: payload.name ?? null,
+        phone: payload.phone ?? null,
+        email: payload.email ?? null,
+        message: payload.message ?? null,
+      })
+      .select('*')
+      .single()
+    if (!error && data) {
+      const record = { ...payload, id: data.id, kind, createdAt: data.created_at }
+      writeAll([record, ...readAll()])
+      return record
+    }
+  }
+
   const items = readAll()
   const record = { id: Date.now(), kind, createdAt: new Date().toISOString(), ...payload }
   writeAll([record, ...items])
-  // Tarmoq kechikishini taqlid qilamiz, 6-bosqichda haqiqiy so'rov bo'ladi
   await new Promise((resolve) => setTimeout(resolve, 400))
   return record
+}
+
+export async function syncContactRequestsFromSupabase() {
+  if (!isSupabaseConfigured || !supabase) return readAll()
+  const { data, error } = await supabase
+    .from('contact_requests')
+    .select('*')
+    .order('created_at', { ascending: false })
+  if (error || !Array.isArray(data)) return readAll()
+  const mapped = data.map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    name: row.name,
+    phone: row.phone,
+    email: row.email,
+    message: row.message,
+    createdAt: row.created_at,
+  }))
+  writeAll(mapped)
+  return mapped
 }
 
 // kind: 'callback' (telefon qoldirish) yoki 'message' (aloqa formasi)
@@ -41,4 +80,8 @@ export function sendContactMessage({ name, phone, message }) {
 
 export function subscribeNewsletter(email) {
   return save('newsletter', { email: String(email).trim().toLowerCase() })
+}
+
+export function loadContactRequests() {
+  return readAll()
 }

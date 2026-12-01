@@ -4,6 +4,7 @@
 
 import { FREE_CANCEL_HOURS, MAX_PEOPLE_PER_BOOKING } from '../data/initialSchedule'
 import { getSlotById } from './scheduleService'
+import { isSupabaseConfigured, supabase } from './supabaseClient'
 import { isFilled, isValidUzPhone } from '../utils/validators'
 
 const BOOKINGS_KEY = 'aquapool_bookings'
@@ -128,14 +129,79 @@ export function buildBooking({ slot, name, people }, input, number, code, now = 
   }
 }
 
+function mapRowToBooking(row) {
+  return {
+    id: row.id,
+    number: row.number,
+    code: row.code,
+    slotId: row.slot_id,
+    date: row.date,
+    start: row.start_time,
+    end: row.end_time,
+    startsAt: row.starts_at,
+    title: row.title,
+    serviceId: row.service_id,
+    coachId: row.coach_id,
+    people: row.people,
+    name: row.name,
+    phone: row.phone,
+    comment: row.comment ?? '',
+    payment: row.payment,
+    paid: Boolean(row.paid),
+    status: row.status,
+    receiptUrl: row.receipt_url ?? null,
+    createdAt: row.created_at,
+  }
+}
+
+export async function syncBookingsFromSupabase() {
+  if (!isSupabaseConfigured || !supabase) return loadBookings()
+  const { data, error } = await supabase.from('bookings').select('*').order('created_at', { ascending: false })
+  if (error || !Array.isArray(data)) return loadBookings()
+  const mapped = data.map(mapRowToBooking)
+  writeJSON(BOOKINGS_KEY, mapped)
+  return mapped
+}
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export async function createBooking(input) {
-  const bookings = loadBookings()
+  const bookings = isSupabaseConfigured ? await syncBookingsFromSupabase() : loadBookings()
   const checked = validateNewBooking(input, bookings)
   const code = generateCode(new Set(bookings.map((booking) => booking.code)))
-  const booking = buildBooking(checked, input, nextBookingNumber(), code)
 
+  if (isSupabaseConfigured && supabase) {
+    const { data: authData } = await supabase.auth.getUser()
+    const { slot, name, people } = checked
+    const { data, error } = await supabase
+      .from('bookings')
+      .insert({
+        code,
+        user_id: authData?.user?.id ?? null,
+        slot_id: slot.slotId,
+        date: slot.date,
+        start_time: slot.start,
+        end_time: slot.end,
+        starts_at: slot.startsAt,
+        title: slot.title,
+        service_id: slot.service?.id ?? null,
+        coach_id: slot.coach?.id ?? null,
+        people,
+        name,
+        phone: input.phone,
+        comment: String(input.comment ?? '').trim(),
+        payment: input.payment,
+        status: 'pending',
+      })
+      .select('*')
+      .single()
+    if (error) throw new BookingError('STORAGE', error.message)
+    const booking = mapRowToBooking(data)
+    saveBookings([booking, ...bookings])
+    return booking
+  }
+
+  const booking = buildBooking(checked, input, nextBookingNumber(), code)
   saveBookings([booking, ...bookings])
   await wait(350)
   return booking
@@ -155,8 +221,12 @@ export async function cancelBooking(id, now = new Date()) {
   if (!canCancel(booking, now)) {
     throw new BookingError('LATE', `Bronni mashg'ulotga ${FREE_CANCEL_HOURS} soat qolgunga qadar bekor qilish mumkin`)
   }
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id)
+    if (error) throw new BookingError('STORAGE', error.message)
+  }
   saveBookings(bookings.map((item) => (item.id === id ? { ...item, status: 'cancelled' } : item)))
-  await wait(200)
+  if (!isSupabaseConfigured) await wait(200)
 }
 
 // Mijozning bronlari: telefon raqami bo'yicha (raqam formati farqi e'tiborga olinmaydi)
@@ -186,6 +256,71 @@ export async function setBookingStatus(id, status) {
   if (!BOOKING_STATUSES.includes(status)) throw new BookingError('STATUS', "Noto'g'ri holat")
   const bookings = loadBookings()
   if (!bookings.some((item) => item.id === id)) throw new BookingError('NOT_FOUND', 'Bron topilmadi')
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('bookings').update({ status }).eq('id', id)
+    if (error) throw new BookingError('STORAGE', error.message)
+  }
   saveBookings(bookings.map((item) => (item.id === id ? { ...item, status } : item)))
-  await wait(150)
+  if (!isSupabaseConfigured) await wait(150)
+}
+
+// Admin: to'lov holatini belgilash (paid = true/false)
+export async function setBookingPaid(id, paid) {
+  const bookings = loadBookings()
+  if (!bookings.some((item) => item.id === id)) throw new BookingError('NOT_FOUND', 'Bron topilmadi')
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('bookings').update({ paid: Boolean(paid) }).eq('id', id)
+    if (error) throw new BookingError('STORAGE', error.message)
+  }
+  saveBookings(bookings.map((item) => (item.id === id ? { ...item, paid: Boolean(paid) } : item)))
+  if (!isSupabaseConfigured) await wait(120)
+}
+
+// Admin: bronni boshqa vaqt slotiga ko'chirish (overbooking tekshiruvi bilan)
+export async function rescheduleBooking(id, nextSlotId, now = new Date()) {
+  const bookings = isSupabaseConfigured ? await syncBookingsFromSupabase() : loadBookings()
+  const target = bookings.find((item) => item.id === id)
+  if (!target) throw new BookingError('NOT_FOUND', 'Bron topilmadi')
+  if (target.slotId === nextSlotId) return target
+
+  // Joriy bronni hisobdan chiqarib yangi slotdagi sig'imni tekshiramiz
+  const others = bookings.filter((item) => item.id !== id)
+  const slot = getSlotById(nextSlotId, others, now)
+  if (!slot) throw new BookingError('SLOT', "Bunday mashg'ulot topilmadi")
+  if (slot.isPast) throw new BookingError('PAST', "Tanlangan mashg'ulot vaqti o'tib ketgan")
+  if (target.people > slot.spotsLeft) {
+    throw new BookingError('FULL', `Yangi vaqtda faqat ${slot.spotsLeft} ta bo'sh joy bor (${target.people} kishi sig'maydi)`)
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase
+      .from('bookings')
+      .update({
+        slot_id: slot.slotId,
+        date: slot.date,
+        start_time: slot.start,
+        end_time: slot.end,
+        starts_at: slot.startsAt,
+        title: slot.title,
+        service_id: slot.service?.id ?? null,
+        coach_id: slot.coach?.id ?? null,
+      })
+      .eq('id', id)
+    if (error) throw new BookingError('STORAGE', error.message)
+  }
+
+  const updated = {
+    ...target,
+    slotId: slot.slotId,
+    date: slot.date,
+    start: slot.start,
+    end: slot.end,
+    startsAt: slot.startsAt,
+    title: slot.title,
+    serviceId: slot.service?.id ?? null,
+    coachId: slot.coach?.id ?? null,
+  }
+  saveBookings(bookings.map((item) => (item.id === id ? updated : item)))
+  if (!isSupabaseConfigured) await wait(150)
+  return updated
 }

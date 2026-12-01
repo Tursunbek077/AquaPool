@@ -1,13 +1,10 @@
 // Jadvalni sana bo'yicha slotlarga aylantiradi va har bir slot uchun bo'sh joylarni hisoblaydi.
 // 6-bosqichda shu fayl Supabase so'roviga o'tadi; sahifalar faqat shu funksiyalarni chaqiradi.
 
-import { initialCoaches } from '../data/initialCoaches'
-import { SCHEDULE_DAYS, TIME_BANDS, scheduleTemplates } from '../data/initialSchedule'
-import { diagnosticService, initialServices } from '../data/initialServices'
+import { SCHEDULE_DAYS, TIME_BANDS } from '../data/initialSchedule'
+import { getAllScheduleServices, getCoaches, getScheduleTemplates } from './catalogService'
 import { calcCapacity, countActivePeople } from '../utils/capacity'
 import { addDays, daysBetween, isValidISODate, timeToMinutes, toDateTime, toISODate } from '../utils/dates'
-
-const ALL_SCHEDULE_SERVICES = [...initialServices, diagnosticService]
 
 const SLOT_SEPARATOR = '@'
 
@@ -49,7 +46,7 @@ function baseBookedFor(template, date) {
   return Math.min(Math.max(template.baseBooked + adjust, 0), template.capacity - 1)
 }
 
-function buildSlot(template, date, bookings, now) {
+function buildSlot(template, date, bookings, now, coaches, services) {
   const slotId = makeSlotId(template.id, date)
   const booked = baseBookedFor(template, date) + countActivePeople(bookings, slotId)
   const startsAt = toDateTime(date, template.start)
@@ -66,25 +63,27 @@ function buildSlot(template, date, bookings, now) {
     description: template.description,
     lane: template.lane,
     gender: template.gender,
-    coach: initialCoaches.find((coach) => coach.id === template.coachId) ?? null,
-    service: ALL_SCHEDULE_SERVICES.find((service) => service.id === template.serviceId) ?? null,
+    coach: coaches.find((coach) => coach.id === template.coachId) ?? null,
+    service: services.find((service) => service.id === template.serviceId) ?? null,
     isPast: startsAt.getTime() <= now.getTime(),
     ...calcCapacity(template.capacity, booked),
   }
 }
 
 export function getSlotsForDate(date, bookings, now = new Date()) {
-  return scheduleTemplates
-    .map((template) => buildSlot(template, date, bookings, now))
+  const coaches = getCoaches()
+  const services = getAllScheduleServices()
+  return getScheduleTemplates()
+    .map((template) => buildSlot(template, date, bookings, now, coaches, services))
     .sort((a, b) => a.startMinutes - b.startMinutes)
 }
 
 // slotId bo'yicha bitta slot. Jadvalda yo'q yoki sanasi noto'g'ri bo'lsa null.
 export function getSlotById(slotId, bookings, now = new Date()) {
   const { templateId, date } = parseSlotId(slotId)
-  const template = scheduleTemplates.find((item) => item.id === templateId)
+  const template = getScheduleTemplates().find((item) => item.id === templateId)
   if (!template || !isDateInSchedule(date)) return null
-  return buildSlot(template, date, bookings, now)
+  return buildSlot(template, date, bookings, now, getCoaches(), getAllScheduleServices())
 }
 
 export function inTimeBand(slot, bandValue) {
@@ -95,6 +94,6 @@ export function inTimeBand(slot, bandValue) {
 
 // Jadvaldagi xizmat turlari (filtr uchun)
 export function getScheduleServices() {
-  const ids = new Set(scheduleTemplates.map((template) => template.serviceId))
-  return ALL_SCHEDULE_SERVICES.filter((service) => ids.has(service.id))
+  const ids = new Set(getScheduleTemplates().map((template) => template.serviceId))
+  return getAllScheduleServices().filter((service) => ids.has(service.id))
 }

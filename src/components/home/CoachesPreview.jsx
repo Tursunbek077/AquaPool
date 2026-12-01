@@ -1,11 +1,12 @@
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
-import { initialCoaches } from '../../data/initialCoaches'
+import { getCoaches } from '../../services/catalogService'
 import CoachCard from '../cards/CoachCard'
 import { FX_BY_COACH } from '../cards/coachFxThemes'
 import { MobileCarousel, Section, SectionHeading } from '../common'
 
 export default function CoachesPreview() {
+  const coaches = getCoaches()
   return (
     <Section tone="soft" compact>
       <SectionHeading
@@ -20,7 +21,7 @@ export default function CoachesPreview() {
         }
       />
       <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-3" itemClassName="w-[86%]">
-        {initialCoaches.slice(0, 3).map((coach) => (
+        {coaches.slice(0, 3).map((coach) => (
           <CoachCard key={coach.id} coach={coach} variant="compact" fx={FX_BY_COACH[coach.id]} />
         ))}
       </MobileCarousel>

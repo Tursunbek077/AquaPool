@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { cancelBooking, createBooking, loadBookings, setBookingStatus } from '../services/bookingService'
+import {
+  cancelBooking,
+  createBooking,
+  loadBookings,
+  rescheduleBooking,
+  setBookingPaid,
+  setBookingStatus,
+  syncBookingsFromSupabase,
+} from '../services/bookingService'
+import { isSupabaseConfigured } from '../services/supabaseClient'
 import { BookingContext } from './bookingContext'
 
 // Bronlar holati: barcha sahifalar (Jadval, kabinet, admin) shu yerdan oladi.
@@ -10,6 +19,9 @@ export function BookingProvider({ children }) {
   const refresh = useCallback(() => setBookings(loadBookings()), [])
 
   useEffect(() => {
+    if (isSupabaseConfigured) {
+      syncBookingsFromSupabase().then(setBookings).catch(() => {})
+    }
     const onStorage = (event) => {
       if (event.key === null || event.key.startsWith('aquapool_booking')) refresh()
     }
@@ -39,6 +51,20 @@ export function BookingProvider({ children }) {
       async setStatus(id, status) {
         try {
           await setBookingStatus(id, status)
+        } finally {
+          refresh()
+        }
+      },
+      async setPaid(id, paid) {
+        try {
+          await setBookingPaid(id, paid)
+        } finally {
+          refresh()
+        }
+      },
+      async reschedule(id, nextSlotId) {
+        try {
+          return await rescheduleBooking(id, nextSlotId)
         } finally {
           refresh()
         }

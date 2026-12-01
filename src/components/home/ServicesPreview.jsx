@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Activity, ArrowRight, Clock, GraduationCap, Lock, ShieldCheck, Timer, User, Users } from 'lucide-react'
-import { initialServices } from '../../data/initialServices'
+import { getServices } from '../../services/catalogService'
 import ServicePreviewCard from '../cards/ServicePreviewCard'
 import { MobileCarousel, Section, SectionHeading } from '../common'
 
@@ -65,12 +65,13 @@ const PREVIEWS = [
   },
 ]
 
-const FEATURED = PREVIEWS.map((preview) => ({
-  preview,
-  service: initialServices.find((service) => service.id === preview.id),
-})).filter((item) => item.service)
-
 export default function ServicesPreview() {
+  const services = getServices()
+  const featured = PREVIEWS.map((preview) => ({
+    preview,
+    service: services.find((service) => service.id === preview.id),
+  })).filter((item) => item.service)
+
   return (
     <Section tone="soft" compact>
       <SectionHeading
@@ -87,7 +88,7 @@ export default function ServicesPreview() {
         }
       />
       <MobileCarousel className="sm:grid-cols-2 xl:grid-cols-4">
-        {FEATURED.map(({ preview, service }) => (
+        {featured.map(({ preview, service }) => (
           <ServicePreviewCard key={service.id} service={service} preview={preview} />
         ))}
       </MobileCarousel>

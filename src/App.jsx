@@ -1,4 +1,7 @@
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { syncCatalogFromSupabase } from './services/catalogService'
+import { isSupabaseConfigured } from './services/supabaseClient'
 import AdminLayout from './layouts/AdminLayout'
 import CustomerLayout from './layouts/CustomerLayout'
 import MainLayout from './layouts/MainLayout'
@@ -8,15 +11,25 @@ import HomePage from './pages/HomePage'
 import MembershipPage from './pages/MembershipPage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import NotFoundPage from './pages/NotFoundPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import PricingPage from './pages/PricingPage'
 import ProfilePage from './pages/ProfilePage'
+import RegisterPage from './pages/RegisterPage'
 import SchedulePage from './pages/SchedulePage'
 import ServicesPage from './pages/ServicesPage'
 import SignInPage from './pages/SignInPage'
+import AdminBookingsPage from './pages/admin/AdminBookingsPage'
+import AdminClientsPage from './pages/admin/AdminClientsPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 
-// Yo'llar (TZ sitemap). Sahifalar 3-6 bosqichlarda PlaceholderPage o'rniga yoziladi.
+// Yo'llar (TZ sitemap).
 export default function App() {
+  useEffect(() => {
+    if (isSupabaseConfigured) {
+      syncCatalogFromSupabase().catch(() => {})
+    }
+  }, [])
+
   return (
     <Routes>
       {/* Ommaviy sayt (3-bosqich; Bron sahifasi 4-bosqich) */}
@@ -28,7 +41,7 @@ export default function App() {
         <Route path="murabbiylar" element={<CoachesPage />} />
         <Route path="aloqa" element={<ContactPage />} />
         <Route path="kirish" element={<SignInPage />} />
-        <Route path="royxatdan-otish" element={<PlaceholderPage title="Ro'yxatdan o'tish" stage={6} />} />
+        <Route path="royxatdan-otish" element={<RegisterPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
@@ -42,10 +55,10 @@ export default function App() {
 
       {/* Admin panel (5-bosqich) */}
       <Route path="admin" element={<AdminLayout />}>
-        <Route index element={<PlaceholderPage title="Boshqaruv markazi" stage={5} />} />
-        <Route path="bronlar" element={<PlaceholderPage title="Bronlar va slotlar" stage={5} />} />
-        <Route path="mijozlar" element={<PlaceholderPage title="Mijozlar va a'zoliklar" stage={5} />} />
-        <Route path="sozlamalar" element={<PlaceholderPage title="Sozlamalar" stage={5} />} />
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="bronlar" element={<AdminBookingsPage />} />
+        <Route path="mijozlar" element={<AdminClientsPage />} />
+        <Route path="sozlamalar" element={<AdminSettingsPage />} />
       </Route>
     </Routes>
   )

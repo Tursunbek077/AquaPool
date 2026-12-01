@@ -1,10 +1,8 @@
 // To'lovlar tarixi: alohida jadval yo'q, bronlar va a'zoliklardan hosil qilinadi.
 // Admin to'lovni tasdiqlaganda (keyingi bosqich) booking.paid = true bo'ladi.
 
-import { diagnosticService, initialServices } from '../data/initialServices'
+import { getAllScheduleServices } from './catalogService'
 import { membershipState } from './membershipService'
-
-const ALL_SERVICES = [...initialServices, diagnosticService]
 
 // statusKey: paid (to'langan) | review (chek tekshirilmoqda) | need-receipt (chek yuklash kerak) | onsite (joyida to'lanadi)
 function statusFor({ paid, method, hasReceipt }) {
@@ -15,11 +13,12 @@ function statusFor({ paid, method, hasReceipt }) {
 
 export function buildPaymentItems(bookings, memberships, receipts, today) {
   const items = []
+  const allServices = getAllScheduleServices()
 
   bookings
     .filter((booking) => booking.status === 'pending' || booking.status === 'confirmed')
     .forEach((booking) => {
-      const service = ALL_SERVICES.find((item) => item.id === booking.serviceId)
+      const service = allServices.find((item) => item.id === booking.serviceId)
       const isFree = service?.price === 0
       const key = `booking:${booking.id}`
       items.push({

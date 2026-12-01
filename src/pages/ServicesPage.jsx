@@ -21,7 +21,8 @@ import { ChecklistTiles, PerkTiles } from '../components/cards/InfoTiles'
 import LevelCard from '../components/cards/LevelCard'
 import ServiceCard from '../components/cards/ServiceCard'
 import { Badge, Button, Card, MobileCarousel, Modal, PageHeader, Section, SectionHeading, SmartImage } from '../components/common'
-import { academyLevels, initialServices, serviceFilters } from '../data/initialServices'
+import { academyLevels, serviceFilters } from '../data/initialServices'
+import { getServices } from '../services/catalogService'
 import { cn } from '../utils/cn'
 import { formatPrice } from '../utils/formatters'
 
@@ -62,8 +63,9 @@ export default function ServicesPage() {
   const [filter, setFilter] = useState('all')
   const [detailService, setDetailService] = useState(null)
 
+  const catalogServices = getServices()
   const categories = FILTER_CATEGORIES[filter]
-  const services = categories ? initialServices.filter((s) => categories.includes(s.category)) : initialServices
+  const services = categories ? catalogServices.filter((s) => categories.includes(s.category)) : catalogServices
   const showAcademy = filter === 'all' || filter === 'kids'
 
   return (
