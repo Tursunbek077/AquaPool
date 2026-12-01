@@ -1,8 +1,10 @@
 // To'lovlar tarixi: alohida jadval yo'q, bronlar va a'zoliklardan hosil qilinadi.
 // Admin to'lovni tasdiqlaganda (keyingi bosqich) booking.paid = true bo'ladi.
 
-import { initialServices } from '../data/initialServices'
+import { diagnosticService, initialServices } from '../data/initialServices'
 import { membershipState } from './membershipService'
+
+const ALL_SERVICES = [...initialServices, diagnosticService]
 
 // statusKey: paid (to'langan) | review (chek tekshirilmoqda) | need-receipt (chek yuklash kerak) | onsite (joyida to'lanadi)
 function statusFor({ paid, method, hasReceipt }) {
@@ -17,7 +19,8 @@ export function buildPaymentItems(bookings, memberships, receipts, today) {
   bookings
     .filter((booking) => booking.status === 'pending' || booking.status === 'confirmed')
     .forEach((booking) => {
-      const service = initialServices.find((item) => item.id === booking.serviceId)
+      const service = ALL_SERVICES.find((item) => item.id === booking.serviceId)
+      const isFree = service?.price === 0
       const key = `booking:${booking.id}`
       items.push({
         key,
@@ -25,10 +28,14 @@ export function buildPaymentItems(bookings, memberships, receipts, today) {
         title: booking.title,
         createdAt: booking.createdAt,
         amount: service ? service.price * booking.people : null,
-        amountSuffix: service?.priceNote ?? "so'm",
+        amountSuffix: isFree ? '' : (service?.priceNote ?? "so'm"),
         method: booking.payment,
         receipt: receipts[key] ?? null,
-        statusKey: statusFor({ paid: booking.paid === true, method: booking.payment, hasReceipt: Boolean(receipts[key]) }),
+        statusKey: statusFor({
+          paid: booking.paid === true || isFree,
+          method: booking.payment,
+          hasReceipt: Boolean(receipts[key]),
+        }),
       })
     })
 

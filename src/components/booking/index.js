@@ -1,3 +1,4 @@
+export { default as BookingQrCode } from './BookingQrCode'
 export { default as BookingStepper } from './BookingStepper'
 export { default as CapacityPill } from './CapacityPill'
 export { default as DayTabs } from './DayTabs'

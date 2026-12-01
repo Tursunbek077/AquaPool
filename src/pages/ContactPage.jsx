@@ -193,6 +193,29 @@ export default function ContactPage() {
           <Accordion items={initialFaq} defaultOpenId={initialFaq[0].id} />
         </div>
       </Section>
+
+      <Section tone="aqua" className="py-8 sm:py-14">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
+          <Card id="qoidalar" className="scroll-mt-24">
+            <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">Hovuz va tashrif qoidalari</h2>
+            <ul className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-navy-700">
+              <li>• Havzaga kirishdan avval sovunli dush qabul qilish va suzish qalpoqchasini kiyish majburiy.</li>
+              <li>• Tibbiy ma&apos;lumotnoma (086 shakl yoki dermatolog xulosasi) bo&apos;lishi shart; majmua shifokoridan joyida olish mumkin.</li>
+              <li>• Bronni mashg&apos;ulot boshlanishiga kamida 2 soat qolgunga qadar bepul bekor qilish mumkin.</li>
+              <li>• 14 yoshgacha bo&apos;lgan bolalar faqat kattalar yoki murabbiy nazorati ostida shug&apos;ullanadi.</li>
+            </ul>
+          </Card>
+
+          <Card id="maxfiylik" className="scroll-mt-24">
+            <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">Maxfiylik siyosati</h2>
+            <ul className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-navy-700">
+              <li>• Ism va telefon raqamingiz faqat bronlarni tasdiqlash, jadval haqida xabar berish va shaxsiy kabinet uchun ishlatiladi.</li>
+              <li>• Yuklangan to&apos;lov cheklari faqat markaz ma&apos;muriyati tomonidan to&apos;lovni tasdiqlash maqsadida tekshiriladi.</li>
+              <li>• Shaxsiy ma&apos;lumotlaringiz uchinchi shaxslarga berilmaydi va reklama uchun sotilmaydi.</li>
+            </ul>
+          </Card>
+        </div>
+      </Section>
     </>
   )
 }

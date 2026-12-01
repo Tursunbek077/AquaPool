@@ -4,6 +4,7 @@ import { Camera, CheckCircle2, Clock, Globe, Mail, MapPin, Phone, Play, Send } f
 import { footerInfo, footerServices } from '../../data/navigation'
 import { siteInfo } from '../../data/siteInfo'
 import { useInView } from '../../hooks/useInView'
+import { subscribeNewsletter } from '../../services/contactService'
 import { Button, Input } from '../common'
 import Logo from './Logo'
 
@@ -12,15 +13,16 @@ const CURRENT_YEAR = new Date().getFullYear()
 
 // hover: tarmoq rangi, ring: kengayuvchi halqa rangi
 const SOCIALS = [
-  { label: 'Telegram', icon: Send, hover: 'hover:bg-sky-500', ring: 'border-sky-500' },
+  { label: 'Telegram', icon: Send, href: siteInfo.socials.telegram, hover: 'hover:bg-sky-500', ring: 'border-sky-500' },
   {
     label: 'Instagram',
     icon: Camera,
+    href: siteInfo.socials.instagram,
     hover: 'hover:bg-gradient-to-br hover:from-fuchsia-500 hover:via-rose-500 hover:to-amber-400',
     ring: 'border-rose-500',
   },
-  { label: 'Veb-sayt', icon: Globe, hover: 'hover:bg-ocean-600', ring: 'border-ocean-600' },
-  { label: 'YouTube', icon: Play, hover: 'hover:bg-red-600', ring: 'border-red-600' },
+  { label: 'Veb-sayt', icon: Globe, to: '/', hover: 'hover:bg-ocean-600', ring: 'border-ocean-600' },
+  { label: 'YouTube', icon: Play, href: siteInfo.socials.youtube, hover: 'hover:bg-red-600', ring: 'border-red-600' },
 ]
 
 // anim: ikonka hoverda qanday "jonlanadi"
@@ -81,6 +83,7 @@ function ContactItem({ icon: Icon, anim, children, className = '' }) {
 export default function Footer() {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
   const [done, setDone] = useState(false)
   // Footer ekranga kirganda ustunlar ketma-ket chiqadi (harakatni kamaytirish yoqilgan bo'lsa yo'q)
   const [footerRef, inView] = useInView()
@@ -89,17 +92,22 @@ export default function Footer() {
     className: `${extra} ${inView ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0'}`,
   })
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     if (!EMAIL_RE.test(email.trim())) {
       setError("Email manzilni to'g'ri kiriting")
       setDone(false)
       return
     }
-    // Obuna ma'lumoti 6-bosqichda (Supabase) saqlanadi; hozircha faqat tasdiq ko'rsatiladi.
     setError('')
-    setDone(true)
-    setEmail('')
+    setSending(true)
+    try {
+      await subscribeNewsletter(email)
+      setDone(true)
+      setEmail('')
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -144,20 +152,27 @@ export default function Footer() {
           </div>
           <p className="mt-4 hidden max-w-xs text-sm leading-relaxed text-navy-700 sm:block">{siteInfo.tagline}</p>
           <div className="flex gap-1.5 sm:mt-5 sm:gap-2">
-            {SOCIALS.map(({ label, icon: Icon, hover, ring }) => (
-              <a
-                key={label}
-                href="#"
-                aria-label={label}
-                className={`group/social relative flex size-8 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm sm:size-9 transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 rounded-full border-2 opacity-0 group-hover/social:motion-safe:animate-ripple ${ring}`}
-                />
-                <Icon className="relative size-4 group-hover/social:motion-safe:animate-wiggle" aria-hidden="true" />
-              </a>
-            ))}
+            {SOCIALS.map(({ label, icon: Icon, href, to, hover, ring }) => {
+              const cls = `group/social relative flex size-8 items-center justify-center rounded-full bg-white text-navy-700 shadow-sm sm:size-9 transition-[translate,background-color,color,box-shadow] duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg ${hover}`
+              const inner = (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 rounded-full border-2 opacity-0 group-hover/social:motion-safe:animate-ripple ${ring}`}
+                  />
+                  <Icon className="relative size-4 group-hover/social:motion-safe:animate-wiggle" aria-hidden="true" />
+                </>
+              )
+              return to ? (
+                <Link key={label} to={to} aria-label={label} className={cls}>
+                  {inner}
+                </Link>
+              ) : (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={cls}>
+                  {inner}
+                </a>
+              )
+            })}
           </div>
         </div>
 
@@ -211,6 +226,7 @@ export default function Footer() {
               />
               <Button
                 type="submit"
+                loading={sending}
                 className="group/btn relative overflow-hidden active:not-disabled:scale-95"
                 rightIcon={
                   <Send
@@ -243,10 +259,13 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-0 px-4 py-1.5 text-[11px] text-navy-700 sm:gap-2 sm:py-4 sm:text-xs sm:flex-row sm:px-8">
           <p className="text-center sm:text-left">© {CURRENT_YEAR} AquaPool. Barcha huquqlar himoyalangan.</p>
           <div className="flex gap-4 sm:gap-5">
-            {['Foydalanish shartlari', 'Maxfiylik'].map((label) => (
+            {[
+              { label: 'Foydalanish shartlari', to: '/aloqa#qoidalar' },
+              { label: 'Maxfiylik', to: '/aloqa#maxfiylik' },
+            ].map(({ label, to }) => (
               <Link
                 key={label}
-                to="/aloqa"
+                to={to}
                 className="relative -my-3 py-3 transition-colors hover:text-ocean-700 after:absolute after:bottom-2.5 after:left-0 after:h-px after:w-0 after:bg-ocean-600 after:transition-[width] after:duration-300 hover:after:w-full"
               >
                 {label}

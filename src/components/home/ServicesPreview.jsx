@@ -33,6 +33,7 @@ const PREVIEWS = [
     ],
     priceLabel: 'Oylik kurs',
     action: 'details',
+    detailsTo: '/xizmatlar#akademiya',
   },
   {
     id: 'individual-murabbiy',
@@ -60,6 +61,7 @@ const PREVIEWS = [
     ],
     priceLabel: 'Dars narxi',
     action: 'details',
+    detailsTo: '/xizmatlar#xizmat-akvaaerobika',
   },
 ]
 

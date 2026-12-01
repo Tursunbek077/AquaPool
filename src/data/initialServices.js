@@ -91,6 +91,20 @@ export const serviceFilters = [
   { id: 'aqua', label: 'Akvaaerobika va Sauna' },
 ]
 
+// Jadvalda ishlatiladigan bepul diagnostika xizmati (xizmatlar katalogi kartalariga chiqmaydi)
+export const diagnosticService = {
+  id: 'diagnostika',
+  title: 'Bepul diagnostika (30 daq)',
+  category: 'individual',
+  tag: 'Birinchi tashrif · Bepul',
+  price: 0,
+  priceNote: 'Bepul',
+  duration: 30,
+  description: "Katta murabbiy bilan 30 daqiqa ichida suvga moslashuv va texnika darajangizni aniqlash.",
+  suitableFor: 'Yangi kelganlar (bolalar va kattalar)',
+  capacityNote: 'Maksimal 4 kishi',
+}
+
 // Bolalar suzish akademiyasi: 3 bosqich
 export const academyLevels = [
   {
@@ -100,13 +114,14 @@ export const academyLevels = [
     title: 'AquaStart',
     level: "Boshlang'ich",
     description:
-      "Suv bilan tanishuv,suvda erkin harakatlanish, qo'rquvni bartaraf qilish va to'g'ri nafas olish texnikasini o'rgatuvchi dastur.",
+      "Suv bilan tanishuv, suvda erkin harakatlanish, qo'rquvni bartaraf qilish va to'g'ri nafas olish texnikasini o'rgatuvchi dastur.",
     points: [
       'Suvda muvozanat va nafas mashqlari',
       "O'yin metodikasi orqali ko'nikma hosil qilish",
       "Chuqurligi 90cm bo'lgan xavfsiz mashg'ulot hovuzi",
     ],
     duration: 45,
+    bookTo: '/jadval?xizmat=bolalar-sport-guruhi#slotlar',
   },
   {
     id: 'aqua-pro',
@@ -123,6 +138,7 @@ export const academyLevels = [
     ],
     duration: 60,
     featured: true,
+    bookTo: '/jadval?xizmat=bolalar-sport-guruhi#slotlar',
   },
   {
     id: 'aqua-champion',
@@ -138,6 +154,7 @@ export const academyLevels = [
       "Shahar va respublika birinchiliklariga yo'llanma",
     ],
     duration: 90,
+    bookTo: '/jadval?xizmat=bolalar-sport-guruhi#slotlar',
   },
 ]
 
@@ -218,6 +235,7 @@ export const initialSingleVisits = [
     title: 'Erkin suzish',
     note: 'Soat 06:00 dan 11:00 gacha (60 daqiqa)',
     price: 50000,
+    bookTo: '/jadval?xizmat=erkin-suzish&vaqt=ertalab#slotlar',
   },
   {
     id: 'standart-seans',
@@ -225,6 +243,7 @@ export const initialSingleVisits = [
     title: 'Erkin suzish',
     note: 'Kunduzgi va kechki soatlar (60 daqiqa)',
     price: 70000,
+    bookTo: '/jadval?xizmat=erkin-suzish#slotlar',
   },
   {
     id: 'bolalar-chipta',
@@ -232,6 +251,7 @@ export const initialSingleVisits = [
     title: 'Bolalar chiptasi',
     note: "4 yoshdan 14 yoshgacha bo'lgan bolalar uchun",
     price: 40000,
+    bookTo: '/jadval?xizmat=erkin-suzish&vaqt=kunduz#slotlar',
   },
   {
     id: 'sauna-basseyn',
@@ -239,5 +259,6 @@ export const initialSingleVisits = [
     title: 'Sauna + Basseyn',
     note: "To'liq kompleks (90 daqiqa cheklovsiz)",
     price: 110000,
+    bookTo: '/jadval?xizmat=vip-lounge-sauna#slotlar',
   },
 ]

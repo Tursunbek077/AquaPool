@@ -105,7 +105,7 @@ export default function LevelCard({ level }) {
         </div>
         <Button
           as={Link}
-          to={`/jadval?xizmat=${level.id}`}
+          to={level.bookTo ?? '/jadval?xizmat=bolalar-sport-guruhi#slotlar'}
           fullWidth
           className="relative mt-4 overflow-hidden group-hover:shadow-md"
           rightIcon={

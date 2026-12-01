@@ -6,7 +6,7 @@ export const initialFaq = [
     id: 'medical',
     question: "Basseyn uchun tibbiy ma'lumotnoma talab qilinadimi?",
     answer:
-      "Ha, barcha tashrif buyuruvchilar sog'lig'i xavfsizligini ta'minlash maqsadida umumiy dermatolog va suv tozaligini ta'minlash maqsadida suzish havzasiga kirish uchun tibbiy ma'lumotnoma talab etiladi. Agar sizda mavjud bo'lmasa, AquaPool markazimizning o'z shifokori kirishdan 10 daqiqa ichida o'tishingiz mumkin.",
+      "Ha, barcha tashrif buyuruvchilar sog'lig'i xavfsizligini ta'minlash maqsadida umumiy dermatolog ko'rigi va suv tozaligini saqlash uchun suzish havzasiga kirishda tibbiy ma'lumotnoma talab etiladi. Agar sizda mavjud bo'lmasa, AquaPool markazimizning o'z shifokori ko'rigidan 10 daqiqa ichida o'tishingiz mumkin.",
   },
   {
     id: 'freeze',

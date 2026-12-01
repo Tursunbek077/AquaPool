@@ -20,9 +20,10 @@ import {
 import { ChecklistTiles, PerkTiles } from '../components/cards/InfoTiles'
 import LevelCard from '../components/cards/LevelCard'
 import ServiceCard from '../components/cards/ServiceCard'
-import { Badge, Button, Card, MobileCarousel, PageHeader, Section, SectionHeading } from '../components/common'
+import { Badge, Button, Card, MobileCarousel, Modal, PageHeader, Section, SectionHeading, SmartImage } from '../components/common'
 import { academyLevels, initialServices, serviceFilters } from '../data/initialServices'
 import { cn } from '../utils/cn'
+import { formatPrice } from '../utils/formatters'
 
 // Tab -> qaysi kategoriyalar ko'rsatiladi
 const FILTER_CATEGORIES = {
@@ -59,6 +60,7 @@ const CHECKLIST = [
 
 export default function ServicesPage() {
   const [filter, setFilter] = useState('all')
+  const [detailService, setDetailService] = useState(null)
 
   const categories = FILTER_CATEGORIES[filter]
   const services = categories ? initialServices.filter((s) => categories.includes(s.category)) : initialServices
@@ -154,7 +156,7 @@ export default function ServicesPage() {
         ) : (
           <MobileCarousel className="sm:grid-cols-2 lg:grid-cols-3" itemClassName="w-[86%]">
             {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
+              <ServiceCard key={service.id} service={service} onDetails={setDetailService} />
             ))}
           </MobileCarousel>
         )}
@@ -213,7 +215,7 @@ export default function ServicesPage() {
             </p>
           </div>
           <div className="flex flex-col gap-3">
-            <Button as={Link} to="/jadval?xizmat=diagnostika" size="lg" fullWidth>
+            <Button as={Link} to="/jadval?xizmat=diagnostika#slotlar" size="lg" fullWidth>
               Bepul diagnostikaga yozilish
             </Button>
             <Button as={Link} to="/aloqa" variant="soft" size="lg" fullWidth>
@@ -222,6 +224,52 @@ export default function ServicesPage() {
           </div>
         </div>
       </Section>
+
+      {detailService && (
+        <Modal
+          open
+          onClose={() => setDetailService(null)}
+          title={detailService.title}
+          footer={
+            <>
+              <Button variant="soft" onClick={() => setDetailService(null)}>
+                Yopish
+              </Button>
+              <Button as={Link} to={`/jadval?xizmat=${detailService.id}#slotlar`} onClick={() => setDetailService(null)}>
+                Jadvalda tanlash va bron qilish
+              </Button>
+            </>
+          }
+        >
+          <SmartImage
+            src={`/images/facilities/${detailService.id}.jpg`}
+            alt={detailService.title}
+            className="h-44 rounded-xl sm:h-56"
+          />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <Badge variant="ocean">{detailService.tag}</Badge>
+            <p className="font-display text-xl font-extrabold text-ocean-700">
+              {formatPrice(detailService.price)}{' '}
+              <span className="text-xs font-medium text-navy-500">{detailService.priceNote}</span>
+            </p>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-navy-700">{detailService.description}</p>
+          <dl className="mt-4 flex flex-col gap-2 rounded-xl bg-aqua-100 p-4 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-navy-500">Davomiyligi:</dt>
+              <dd className="font-semibold">{detailService.duration} daqiqa</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-navy-500">Kimga mos:</dt>
+              <dd className="text-right font-semibold">{detailService.suitableFor}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-navy-500">Qulayliklar:</dt>
+              <dd className="text-right font-semibold">{detailService.capacityNote}</dd>
+            </div>
+          </dl>
+        </Modal>
+      )}
     </>
   )
 }

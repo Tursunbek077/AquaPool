@@ -38,3 +38,7 @@ export function sendCallbackRequest({ phone, source }) {
 export function sendContactMessage({ name, phone, message }) {
   return save('message', { name, phone, message })
 }
+
+export function subscribeNewsletter(email) {
+  return save('newsletter', { email: String(email).trim().toLowerCase() })
+}

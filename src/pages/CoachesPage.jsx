@@ -48,7 +48,7 @@ export default function CoachesPage() {
           </p>
           <Button
             as={Link}
-            to="/jadval?xizmat=diagnostika"
+            to="/jadval?xizmat=diagnostika#slotlar"
             size="lg"
             variant="dark"
             rightIcon={<ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />}

@@ -9,6 +9,7 @@ import { longDate, weekdayName } from '../../utils/dates'
 import { formatPhoneInput, formatPrice } from '../../utils/formatters'
 import { isFilled, isValidUzPhone } from '../../utils/validators'
 import { Button, Input, Modal, Textarea } from '../common'
+import BookingQrCode from './BookingQrCode'
 
 const STEPS = ["Mashg'ulot", "Ma'lumotlar", 'Tasdiq']
 
@@ -105,19 +106,25 @@ function SuccessView({ booking, slot, onCopy, copied }) {
         Bron #{booking.number} · holati: <strong className="text-warning-600">Kutilmoqda</strong>
       </p>
 
-      <div className="mt-5 w-full rounded-2xl border-2 border-dashed border-ocean-300 bg-aqua-100 p-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-navy-500">Tasdiq kodingiz</p>
-        <p className="mt-2 font-mono text-4xl font-extrabold tracking-[0.25em] text-ocean-700" aria-label={`Kod: ${booking.code.split('').join(' ')}`}>
-          {booking.code}
-        </p>
-        <button
-          type="button"
-          onClick={onCopy}
-          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-ocean-700 transition-colors hover:text-ocean-900"
-        >
-          <Copy className="size-3.5" aria-hidden="true" />
-          {copied ? 'Nusxalandi' : 'Kodni nusxalash'}
-        </button>
+      <div className="mt-5 flex w-full flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-ocean-300 bg-aqua-100 p-5 sm:flex-row sm:justify-between sm:text-left">
+        <div className="flex-1">
+          <p className="text-xs font-bold uppercase tracking-widest text-navy-500">Tasdiq kodi va QR</p>
+          <p
+            className="mt-1.5 font-mono text-3xl font-extrabold tracking-[0.22em] text-ocean-700 sm:text-4xl"
+            aria-label={`Kod: ${booking.code.split('').join(' ')}`}
+          >
+            {booking.code}
+          </p>
+          <button
+            type="button"
+            onClick={onCopy}
+            className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-ocean-700 transition-colors hover:text-ocean-900"
+          >
+            <Copy className="size-3.5" aria-hidden="true" />
+            {copied ? 'Nusxalandi' : 'Kodni nusxalash'}
+          </button>
+        </div>
+        <BookingQrCode bookingNumber={booking.number} code={booking.code} size={96} />
       </div>
 
       <div className="mt-4 w-full text-left">
@@ -350,7 +357,7 @@ export default function BookingStepper({ slot, onClose }) {
                   <div className="flex justify-between gap-3">
                     <dt className="text-navy-500">Narxi ({effectivePeople} kishi)</dt>
                     <dd className="font-bold text-ocean-700">
-                      {formatPrice(service.price * effectivePeople)} {service.priceNote}
+                      {service.price === 0 ? 'Bepul' : `${formatPrice(service.price * effectivePeople)} ${service.priceNote}`}
                     </dd>
                   </div>
                 )}

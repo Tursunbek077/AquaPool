@@ -132,7 +132,7 @@ export default function ServicePreviewCard({ service, preview }) {
             {action === 'book' ? (
               <Button
                 as={Link}
-                to={`/jadval?xizmat=${service.id}`}
+                to={`/jadval?xizmat=${service.id}#slotlar`}
                 size="xs"
                 className="ml-auto shrink-0 whitespace-nowrap group-hover:shadow-[0_6px_16px_rgb(8_126_139/0.45)]"
                 rightIcon={arrow}
@@ -142,7 +142,7 @@ export default function ServicePreviewCard({ service, preview }) {
             ) : (
               <Button
                 as={Link}
-                to="/aloqa"
+                to={preview.detailsTo ?? `/xizmatlar#xizmat-${service.id}`}
                 variant="soft"
                 size="xs"
                 className="ml-auto shrink-0 whitespace-nowrap"

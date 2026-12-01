@@ -8,4 +8,9 @@ export const siteInfo = {
   email: 'info@aquapool.uz',
   address: "Toshkent sh., Yunusobod tumani, Amir Temur shox ko'chasi 45-uy",
   workHours: "Har kuni: 06:00 - 23:00",
+  socials: {
+    telegram: 'https://t.me/aquapool_uz',
+    instagram: 'https://instagram.com/aquapool_uz',
+    youtube: 'https://youtube.com/@aquapool_uz',
+  },
 }

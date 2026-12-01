@@ -73,7 +73,7 @@ export default function VisitCard({ visit }) {
           </p>
           <Button
             as={Link}
-            to={`/jadval?xizmat=${visit.id}`}
+            to={visit.bookTo ?? '/jadval?xizmat=erkin-suzish#slotlar'}
             variant="soft"
             size="sm"
             className="relative ml-auto shrink-0 overflow-hidden whitespace-nowrap group-hover:shadow-md"

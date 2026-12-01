@@ -3,9 +3,11 @@
 
 import { initialCoaches } from '../data/initialCoaches'
 import { SCHEDULE_DAYS, TIME_BANDS, scheduleTemplates } from '../data/initialSchedule'
-import { initialServices } from '../data/initialServices'
+import { diagnosticService, initialServices } from '../data/initialServices'
 import { calcCapacity, countActivePeople } from '../utils/capacity'
 import { addDays, daysBetween, isValidISODate, timeToMinutes, toDateTime, toISODate } from '../utils/dates'
+
+const ALL_SCHEDULE_SERVICES = [...initialServices, diagnosticService]
 
 const SLOT_SEPARATOR = '@'
 
@@ -65,7 +67,7 @@ function buildSlot(template, date, bookings, now) {
     lane: template.lane,
     gender: template.gender,
     coach: initialCoaches.find((coach) => coach.id === template.coachId) ?? null,
-    service: initialServices.find((service) => service.id === template.serviceId) ?? null,
+    service: ALL_SCHEDULE_SERVICES.find((service) => service.id === template.serviceId) ?? null,
     isPast: startsAt.getTime() <= now.getTime(),
     ...calcCapacity(template.capacity, booked),
   }
@@ -94,5 +96,5 @@ export function inTimeBand(slot, bandValue) {
 // Jadvaldagi xizmat turlari (filtr uchun)
 export function getScheduleServices() {
   const ids = new Set(scheduleTemplates.map((template) => template.serviceId))
-  return initialServices.filter((service) => ids.has(service.id))
+  return ALL_SCHEDULE_SERVICES.filter((service) => ids.has(service.id))
 }

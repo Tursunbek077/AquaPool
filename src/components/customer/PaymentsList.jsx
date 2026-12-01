@@ -68,8 +68,8 @@ export default function PaymentsList({ items, onUpload }) {
                   </p>
                 </div>
                 <p className="whitespace-nowrap font-display text-base font-extrabold transition-[scale] duration-300 sm:origin-right sm:text-lg sm:group-hover:scale-105">
-                  {item.amount === null ? '—' : `${formatPrice(item.amount)} `}
-                  <span className="text-xs font-medium text-navy-500">{item.amountSuffix}</span>
+                  {item.amount === null ? '—' : item.amount === 0 ? 'Bepul' : `${formatPrice(item.amount)} `}
+                  {item.amount !== 0 && <span className="text-xs font-medium text-navy-500">{item.amountSuffix}</span>}
                 </p>
                 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <Badge variant={status.variant} size="sm">

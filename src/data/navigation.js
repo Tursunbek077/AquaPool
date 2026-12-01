@@ -25,8 +25,8 @@ export const footerInfo = [
   { label: "Mashg'ulotlar jadvali", to: '/jadval' },
   { label: "A'zolik paketlari", to: '/narxlar' },
   { label: "Ko'p beriladigan savollar", to: '/aloqa#faq' },
-  { label: 'Hovuz qoidalari', to: '/aloqa#faq' },
-  { label: 'Maxfiylik siyosati', to: '/aloqa' },
+  { label: 'Hovuz qoidalari', to: '/aloqa#qoidalar' },
+  { label: 'Maxfiylik siyosati', to: '/aloqa#maxfiylik' },
 ]
 
 // Mijoz kabineti: 3 ta bo'lim (TZ 2.2)

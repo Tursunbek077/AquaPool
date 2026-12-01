@@ -7,6 +7,7 @@ import { createTiltHandlers } from '../../utils/cardEffects'
 import { cn } from '../../utils/cn'
 import { longDate, weekdayName } from '../../utils/dates'
 import { Badge, Button, Card } from '../common'
+import BookingQrCode from '../booking/BookingQrCode'
 import { BOOKING_FX, bookingFxKey } from './bookingFxThemes'
 
 const tilt = createTiltHandlers(4)
@@ -138,17 +139,20 @@ export default function BookingCard({ booking, upcoming = false, onCancel }) {
         {active && (
           <div
             className={cn(
-              'relative mt-3 overflow-hidden rounded-xl border-2 border-dashed border-ocean-300 bg-aqua-100 px-4 py-2.5 text-center transition-[border-color,background-color,color,box-shadow] duration-300 sm:mt-4 sm:py-3',
+              'relative mt-3 flex items-center justify-between gap-3 overflow-hidden rounded-xl border-2 border-dashed border-ocean-300 bg-aqua-100 px-3.5 py-2.5 transition-[border-color,background-color,color,box-shadow] duration-300 sm:mt-4 sm:px-4 sm:py-3',
               theme.code,
             )}
           >
-            <p className="text-[10px] font-bold uppercase tracking-widest text-navy-500 sm:text-[11px]">Tasdiq kodi</p>
-            <p
-              className="font-mono text-xl font-extrabold tracking-[0.25em] text-ocean-700 transition-colors duration-300 group-hover:text-current sm:text-2xl"
-              aria-label={`Kod: ${booking.code.split('').join(' ')}`}
-            >
-              {booking.code}
-            </p>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-navy-500 sm:text-[11px]">Tasdiq kodi</p>
+              <p
+                className="font-mono text-xl font-extrabold tracking-[0.2em] text-ocean-700 transition-colors duration-300 group-hover:text-current sm:text-2xl"
+                aria-label={`Kod: ${booking.code.split('').join(' ')}`}
+              >
+                {booking.code}
+              </p>
+            </div>
+            <BookingQrCode bookingNumber={booking.number} code={booking.code} size={64} className="p-1.5" />
           </div>
         )}
 

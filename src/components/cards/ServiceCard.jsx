@@ -20,15 +20,16 @@ const ARROW = (
 )
 
 // Xizmat kartasi (Xizmatlar sahifasi, batafsil). Bosh sahifada ServicePreviewCard ishlatiladi.
-export default function ServiceCard({ service }) {
-  const bookTo = `/jadval?xizmat=${service.id}`
+export default function ServiceCard({ service, onDetails }) {
+  const bookTo = `/jadval?xizmat=${service.id}#slotlar`
   const fx = FX_BY_SERVICE[service.id] ?? 'wave'
   const theme = THEMES[fx]
 
   return (
     <div
+      id={`xizmat-${service.id}`}
       {...tilt}
-      className="group relative h-full rounded-2xl transition-[translate,transform] duration-300 will-change-transform motion-safe:hover:-translate-y-2"
+      className="group relative h-full scroll-mt-24 rounded-2xl transition-[translate,transform] duration-300 will-change-transform motion-safe:hover:-translate-y-2"
     >
       {/* Aylanuvchi rangli chegara nuri */}
       <span
@@ -120,9 +121,15 @@ export default function ServiceCard({ service }) {
           </dl>
 
           <div className="mt-auto flex gap-2 pt-4 sm:pt-5">
-            <Button as={Link} to="/aloqa" variant="soft" size="sm" className="flex-1" rightIcon={ARROW}>
-              Batafsil
-            </Button>
+            {onDetails ? (
+              <Button variant="soft" size="sm" className="flex-1" rightIcon={ARROW} onClick={() => onDetails(service)}>
+                Batafsil
+              </Button>
+            ) : (
+              <Button as={Link} to="/aloqa" variant="soft" size="sm" className="flex-1" rightIcon={ARROW}>
+                Batafsil
+              </Button>
+            )}
             <Button
               as={Link}
               to={bookTo}
