@@ -7,11 +7,15 @@ const USERS_KEY = 'aquapool_auth_users'
 const SESSION_KEY = 'aquapool_auth_session'
 const MIN_PASSWORD_LENGTH = 8
 
-// Lokal test rejimi uchun standart admin hisobi (faqat Supabase ulanmaganda ishlaydi)
-export const LOCAL_DEMO_ADMIN = {
-  email: 'admin@aquapool.uz',
-  password: 'Admin123!',
-}
+const ADMIN_EMAILS = new Set(
+  String(import.meta.env.VITE_ADMIN_EMAILS ?? import.meta.env.VITE_ADMIN_EMAIL ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
+)
+
+// Produktsiyada (Supabase ulangan holda) admin huquqi faqat bazadagi profiles.role orqali belgilanadi
+const ALLOW_CLIENT_ENV_ADMIN = !import.meta.env.PROD || !isSupabaseConfigured
 
 async function hashPassword(password) {
   const bytes = new TextEncoder().encode(`aquapool:${password}`)
@@ -33,32 +37,16 @@ function writeLocalUsers(users) {
   localStorage.setItem(USERS_KEY, JSON.stringify(users))
 }
 
-async function ensureDemoAdmin() {
-  const users = readLocalUsers()
-  if (users.some((u) => u.email === LOCAL_DEMO_ADMIN.email)) return users
-  const admin = {
-    id: 'local-admin',
-    email: LOCAL_DEMO_ADMIN.email,
-    name: 'AquaPool Admin',
-    phone: '+998 71 200-44-88',
-    role: 'admin',
-    avatar: '',
-    passwordHash: await hashPassword(LOCAL_DEMO_ADMIN.password),
-    createdAt: new Date().toISOString(),
-  }
-  const next = [admin, ...users]
-  writeLocalUsers(next)
-  return next
-}
-
 function sanitizeUser(u) {
   if (!u) return null
+  const email = String(u.email ?? '').trim().toLowerCase()
+  const isEnvAdmin = Boolean(ALLOW_CLIENT_ENV_ADMIN && email && ADMIN_EMAILS.has(email))
   return {
     id: u.id,
     email: u.email ?? '',
     name: u.name ?? u.full_name ?? '',
     phone: u.phone ?? '',
-    role: u.role === 'admin' ? 'admin' : 'customer',
+    role: u.role === 'admin' || isEnvAdmin ? 'admin' : 'customer',
     avatar: u.avatar ?? u.avatar_url ?? '',
   }
 }
@@ -92,7 +80,7 @@ export async function getSessionUser() {
     const raw = localStorage.getItem(SESSION_KEY)
     const session = raw ? JSON.parse(raw) : null
     if (!session?.id) return null
-    const users = await ensureDemoAdmin()
+    const users = readLocalUsers()
     const found = users.find((u) => u.id === session.id)
     return sanitizeUser(found)
   } catch {
@@ -110,7 +98,7 @@ export async function signInWithEmail({ email, password }) {
     return loadSupabaseProfile(data.user)
   }
 
-  const users = await ensureDemoAdmin()
+  const users = readLocalUsers()
   const hash = await hashPassword(password)
   const found = users.find((u) => u.email === normalized && u.passwordHash === hash)
   if (!found) throw new Error("Email yoki parol noto'g'ri")
@@ -141,7 +129,7 @@ export async function registerWithEmail({ name, phone, email, password }) {
     }
   }
 
-  const users = await ensureDemoAdmin()
+  const users = readLocalUsers()
   if (users.some((u) => u.email === normalized)) {
     throw new Error("Bu email allaqachon ro'yxatdan o'tgan")
   }

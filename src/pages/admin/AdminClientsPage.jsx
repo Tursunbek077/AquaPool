@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarPlus, Check, Crown, Paperclip, Plus, Search, Users, X } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, Input, Modal, Select } from '../../components/common'
+import { Badge, Button, Card, EmptyState, Input, Modal, ReceiptImage, Select } from '../../components/common'
 import { PAYMENT_METHOD_LABELS } from '../../data/bookingStatuses'
 import { initialMemberships } from '../../data/initialServices'
 import { useBookings } from '../../hooks/useBookings'
@@ -166,8 +166,14 @@ export default function AdminClientsPage() {
   const pendingBookingReceipts = useMemo(
     () =>
       bookings
-        .filter((b) => (b.status === 'pending' || b.status === 'confirmed') && !b.paid && receipts[`booking:${b.id}`])
-        .map((b) => ({ booking: b, receipt: receipts[`booking:${b.id}`] })),
+        .filter((b) => (b.status === 'pending' || b.status === 'confirmed') && !b.paid)
+        .map((b) => ({
+          booking: b,
+          receipt:
+            receipts[`booking:${b.id}`] ??
+            (b.receiptUrl ? { dataUrl: b.receiptUrl, name: 'Yuklangan chek' } : null),
+        }))
+        .filter((item) => Boolean(item.receipt)),
     [bookings, receipts],
   )
 
@@ -221,7 +227,9 @@ export default function AdminClientsPage() {
           </div>
           <ul className="divide-y divide-aqua-200">
             {pendingMemberships.map((m) => {
-              const receipt = receipts[`membership:${m.id}`]
+              const receipt =
+                receipts[`membership:${m.id}`] ??
+                (m.receiptUrl ? { dataUrl: m.receiptUrl, name: 'Yuklangan chek' } : null)
               const busy = busyKey === `m:${m.id}`
               return (
                 <li key={`m-${m.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs sm:px-6">
@@ -437,7 +445,7 @@ export default function AdminClientsPage() {
           }
         >
           <p className="mb-3 text-xs text-navy-500">Fayl: {receiptModal.receipt.name}</p>
-          <img
+          <ReceiptImage
             src={receiptModal.receipt.dataUrl}
             alt="To'lov cheki"
             className="max-h-96 w-full rounded-xl border border-aqua-300 object-contain"

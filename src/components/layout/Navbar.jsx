@@ -98,7 +98,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-aqua-100"
             >
               <Avatar profile={profile} />
-              <span className="max-w-20 truncate">{profile.name.split(' ')[0]}</span>
+              <span className="max-w-20 truncate">{(profile.name || 'Kabinet').split(' ')[0]}</span>
             </Link>
           ) : (
             <Button as={Link} to="/kirish" variant="ghost" size="sm">

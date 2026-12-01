@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { Spinner } from './components/common'
 import { syncCatalogFromSupabase } from './services/catalogService'
 import { isSupabaseConfigured } from './services/supabaseClient'
 import AdminLayout from './layouts/AdminLayout'
@@ -17,10 +18,25 @@ import RegisterPage from './pages/RegisterPage'
 import SchedulePage from './pages/SchedulePage'
 import ServicesPage from './pages/ServicesPage'
 import SignInPage from './pages/SignInPage'
-import AdminBookingsPage from './pages/admin/AdminBookingsPage'
-import AdminClientsPage from './pages/admin/AdminClientsPage'
-import AdminDashboardPage from './pages/admin/AdminDashboardPage'
-import AdminSettingsPage from './pages/admin/AdminSettingsPage'
+
+const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage'))
+const AdminClientsPage = lazy(() => import('./pages/admin/AdminClientsPage'))
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
+
+function AdminSuspense({ children }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center py-20">
+          <Spinner size="lg" />
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  )
+}
 
 // Yo'llar (TZ sitemap).
 export default function App() {
@@ -55,10 +71,38 @@ export default function App() {
 
       {/* Admin panel (5-bosqich) */}
       <Route path="admin" element={<AdminLayout />}>
-        <Route index element={<AdminDashboardPage />} />
-        <Route path="bronlar" element={<AdminBookingsPage />} />
-        <Route path="mijozlar" element={<AdminClientsPage />} />
-        <Route path="sozlamalar" element={<AdminSettingsPage />} />
+        <Route
+          index
+          element={
+            <AdminSuspense>
+              <AdminDashboardPage />
+            </AdminSuspense>
+          }
+        />
+        <Route
+          path="bronlar"
+          element={
+            <AdminSuspense>
+              <AdminBookingsPage />
+            </AdminSuspense>
+          }
+        />
+        <Route
+          path="mijozlar"
+          element={
+            <AdminSuspense>
+              <AdminClientsPage />
+            </AdminSuspense>
+          }
+        />
+        <Route
+          path="sozlamalar"
+          element={
+            <AdminSuspense>
+              <AdminSettingsPage />
+            </AdminSuspense>
+          }
+        />
       </Route>
     </Routes>
   )

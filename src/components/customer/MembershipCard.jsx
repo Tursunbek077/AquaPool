@@ -7,8 +7,8 @@ import { formatPrice } from '../../utils/formatters'
 import { Badge, Button, Card } from '../common'
 import BannerAmbient from '../home/BannerAmbient'
 
-// Faqat --mx/--my (kursor ortidan yorug'lik) va telefonda `data-active` kerak, karta egilmaydi.
-const { onPointerMove, onPointerLeave, ref: activeRef } = createTiltHandlers(0)
+// Faqat --mx/--my (kursor ortidan yorug'lik) kerak, karta egilmaydi va mobilda auto-hover yo'q.
+const { onPointerMove, onPointerLeave } = createTiltHandlers(0)
 
 const WAVE_PATH = 'M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0 Z'
 
@@ -27,7 +27,6 @@ export default function MembershipCard({ membership, state, visits }) {
   return (
     <div ref={viewRef}>
       <Card
-        ref={activeRef}
         tone={active ? 'dark' : 'soft'}
         padding="none"
         onPointerMove={active ? onPointerMove : undefined}

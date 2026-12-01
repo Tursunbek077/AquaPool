@@ -2,12 +2,19 @@
 @import "tailwindcss";
 
 /*
-  Telefonda hover: Tailwind v4 `hover:` ni faqat sichqonchali qurilmada yoqadi, shuning uchun telefonda
-  hamma hover/group-hover effektlari o'chiq edi. Endi `hover:` va `group-hover:` quyidagilarda ham ishlaydi:
-   - :hover  - sichqoncha ustida yoki ekranga tegilganda;
-   - [data-active] - sensorli ekranda kartani ekran markaziga kelganda src/utils/cardEffects.js qo'yadi.
+  Telefonda hover: sichqonchali qurilmada haqiqiy `:hover` ishlaydi (@media (hover: hover)),
+  sensorli ekranda esa tegilgandan keyin `:hover` qotib qolmasligi uchun faqat [data-active] ishlatiladi.
 */
-@custom-variant hover (&:is(:hover, [data-active]));
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-active] {
+    @slot;
+  }
+}
 
 /*
   AquaPool dizayn tokenlari (Tailwind v4: @theme).

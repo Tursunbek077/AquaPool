@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
-import { LogIn, ShieldCheck } from 'lucide-react'
+import { LogIn } from 'lucide-react'
 import { Button, Card, Input, Section, Spinner } from '../components/common'
 import BannerAmbient from '../components/home/BannerAmbient'
 import { useAuth } from '../hooks/useAuth'
-import { LOCAL_DEMO_ADMIN } from '../services/authService'
 import { createTiltHandlers } from '../utils/cardEffects'
 import { isValidEmail } from '../utils/validators'
 
@@ -12,7 +11,7 @@ const { onPointerMove, onPointerLeave } = createTiltHandlers(0)
 const FOCUS_GLOW = 'focus:shadow-[0_0_0_4px_rgb(8_126_139/0.15)]'
 
 export default function SignInPage() {
-  const { isAuthenticated, isAdmin, isRemote, loading, signIn } = useAuth()
+  const { isAuthenticated, isAdmin, loading, signIn } = useAuth()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [values, setValues] = useState({ email: '', password: '' })
@@ -21,7 +20,7 @@ export default function SignInPage() {
   const [busy, setBusy] = useState(false)
 
   const nextParam = searchParams.get('next')
-  const safeNext = nextParam && nextParam.startsWith('/') ? nextParam : null
+  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null
 
   if (loading) {
     return (
@@ -126,18 +125,6 @@ export default function SignInPage() {
                 <span className="relative">Kirish</span>
               </Button>
             </form>
-
-            {!isRemote && (
-              <div className="mt-4 flex items-start gap-2 rounded-xl bg-aqua-100 p-3 text-xs text-navy-700">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ocean-600" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold">Lokal demo admin (Supabase ulanmaguncha):</p>
-                  <p className="font-mono text-[11px] text-navy-600">
-                    {LOCAL_DEMO_ADMIN.email} / {LOCAL_DEMO_ADMIN.password}
-                  </p>
-                </div>
-              </div>
-            )}
 
             <p className="mt-4 text-center text-xs text-navy-500 sm:text-sm">
               Hali akkauntingiz yo&apos;qmi?{' '}

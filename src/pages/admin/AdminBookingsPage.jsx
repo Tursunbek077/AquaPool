@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { CalendarDays, CalendarRange, Check, CheckCircle2, Clock, Paperclip, RefreshCw, Search, X } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, Input, Modal, Select } from '../../components/common'
+import { Badge, Button, Card, EmptyState, Input, Modal, ReceiptImage, Select } from '../../components/common'
 import { BOOKING_STATUS_UI, PAYMENT_METHOD_LABELS } from '../../data/bookingStatuses'
 import { GENDER_OPTIONS } from '../../data/initialSchedule'
 import { useBookings } from '../../hooks/useBookings'
@@ -320,7 +320,9 @@ export default function AdminBookingsPage() {
                   <tbody className="divide-y divide-aqua-200">
                     {filtered.map((b) => {
                       const statusUi = BOOKING_STATUS_UI[b.status] ?? BOOKING_STATUS_UI.pending
-                      const receipt = receipts[`booking:${b.id}`]
+                      const receipt =
+                        receipts[`booking:${b.id}`] ??
+                        (b.receiptUrl ? { dataUrl: b.receiptUrl, name: 'Yuklangan chek' } : null)
                       const busy = busyId === b.id
                       return (
                         <tr
@@ -536,7 +538,7 @@ export default function AdminBookingsPage() {
           <p className="mb-3 text-xs text-navy-500">
             {receiptModal.booking.name} ({receiptModal.booking.phone}) · {receiptModal.receipt.name}
           </p>
-          <img
+          <ReceiptImage
             src={receiptModal.receipt.dataUrl}
             alt="Bron to'lov cheki"
             className="max-h-96 w-full rounded-xl border border-aqua-300 object-contain"

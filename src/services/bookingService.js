@@ -3,8 +3,9 @@
 // Sig'im tekshiruvi har doim SAQLASH paytida qayta bajariladi (overbooking'dan himoya).
 
 import { FREE_CANCEL_HOURS, MAX_PEOPLE_PER_BOOKING } from '../data/initialSchedule'
-import { getSlotById } from './scheduleService'
+import { getSlotById, syncSlotOccupancyFromSupabase } from './scheduleService'
 import { isSupabaseConfigured, supabase } from './supabaseClient'
+import { notifyAdminNewBooking } from './telegramService'
 import { isFilled, isValidUzPhone } from '../utils/validators'
 
 const BOOKINGS_KEY = 'aquapool_bookings'
@@ -165,39 +166,46 @@ export async function syncBookingsFromSupabase() {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+function formatRpcBookingError(error) {
+  const msg = String(error?.message || "Bron qilib bo'lmadi")
+  const match = msg.match(/^(PEOPLE|PAYMENT|PAST|DUPLICATE|FULL):\s*(.+)$/)
+  if (match) return new BookingError(match[1], match[2])
+  return new BookingError('STORAGE', msg)
+}
+
 export async function createBooking(input) {
-  const bookings = isSupabaseConfigured ? await syncBookingsFromSupabase() : loadBookings()
+  const [bookings] = isSupabaseConfigured
+    ? await Promise.all([syncBookingsFromSupabase(), syncSlotOccupancyFromSupabase()])
+    : [loadBookings()]
   const checked = validateNewBooking(input, bookings)
   const code = generateCode(new Set(bookings.map((booking) => booking.code)))
 
   if (isSupabaseConfigured && supabase) {
-    const { data: authData } = await supabase.auth.getUser()
     const { slot, name, people } = checked
-    const { data, error } = await supabase
-      .from('bookings')
-      .insert({
-        code,
-        user_id: authData?.user?.id ?? null,
-        slot_id: slot.slotId,
-        date: slot.date,
-        start_time: slot.start,
-        end_time: slot.end,
-        starts_at: slot.startsAt,
-        title: slot.title,
-        service_id: slot.service?.id ?? null,
-        coach_id: slot.coach?.id ?? null,
-        people,
-        name,
-        phone: input.phone,
-        comment: String(input.comment ?? '').trim(),
-        payment: input.payment,
-        status: 'pending',
-      })
-      .select('*')
-      .single()
-    if (error) throw new BookingError('STORAGE', error.message)
-    const booking = mapRowToBooking(data)
+    const { data, error } = await supabase.rpc('create_booking_safe', {
+      p_code: code,
+      p_slot_id: slot.slotId,
+      p_date: slot.date,
+      p_start_time: slot.start,
+      p_end_time: slot.end,
+      p_starts_at: slot.startsAt,
+      p_title: slot.title,
+      p_service_id: slot.service?.id ?? null,
+      p_coach_id: slot.coach?.id ?? null,
+      p_people: people,
+      p_name: name,
+      p_phone: input.phone,
+      p_comment: String(input.comment ?? '').trim(),
+      p_payment: input.payment,
+      p_max_capacity: slot.capacity,
+      p_base_booked: slot.baseBooked ?? 0,
+    })
+    if (error) throw formatRpcBookingError(error)
+    const row = Array.isArray(data) ? data[0] : data
+    const booking = mapRowToBooking(row)
     saveBookings([booking, ...bookings])
+    syncSlotOccupancyFromSupabase().catch(() => {})
+    notifyAdminNewBooking(booking).catch(() => {})
     return booking
   }
 

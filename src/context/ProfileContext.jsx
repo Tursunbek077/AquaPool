@@ -22,7 +22,7 @@ export function ProfileProvider({ children }) {
   const value = useMemo(
     () => ({
       profile,
-      isSignedIn: Boolean(profile.phone) || isAuthenticated,
+      isSignedIn: isAuthenticated,
       save(changes) {
         const next = saveProfile({ ...profile, ...changes })
         setGuestProfile(next)

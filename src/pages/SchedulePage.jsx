@@ -9,6 +9,7 @@ import { FREE_CANCEL_HOURS, GENDER_OPTIONS, TIME_BANDS } from '../data/initialSc
 import { useBookings } from '../hooks/useBookings'
 import { getCoaches } from '../services/catalogService'
 import { getScheduleDates, getScheduleServices, getSlotsForDate, inTimeBand, isDateInSchedule, todayISO } from '../services/scheduleService'
+import { isSupabaseConfigured } from '../services/supabaseClient'
 import { createTiltHandlers } from '../utils/cardEffects'
 import { weekdayName } from '../utils/dates'
 
@@ -67,7 +68,7 @@ function TelemetryBar() {
 
 export default function SchedulePage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const { bookings } = useBookings()
+  const { bookings, occupancy } = useBookings()
   const [selectedSlotId, setSelectedSlotId] = useState(null)
 
   const services = getScheduleServices()
@@ -79,7 +80,7 @@ export default function SchedulePage() {
   const filters = readFilters(searchParams, services, coaches)
   const hasFilters = FILTER_KEYS.some((key) => filters[key] !== '')
 
-  const allSlots = getSlotsForDate(date, bookings)
+  const allSlots = getSlotsForDate(date, bookings, undefined, isSupabaseConfigured ? occupancy : null)
   const slots = allSlots.filter(
     (slot) =>
       (!filters.xizmat || slot.service?.id === filters.xizmat) &&

@@ -1,14 +1,10 @@
-import { createTiltHandlers } from '../../utils/cardEffects'
 import Card from './Card'
 
-// Telefonda karta ekran markaziga kelganda `data-active` qo'yiladi va hover effekti ishlaydi.
-const { ref: activeRef } = createTiltHandlers()
-
-// Bo'sh holat: belgi suzadi va halqa tarqatadi, ustiga kelganda karta ko'tariladi.
+// Bo'sh holat: belgi suzadi va halqa tarqatadi, ustiga sichqoncha kelganda karta ko'tariladi.
 // icon: lucide komponenti; action: ixtiyoriy tugma.
 export default function EmptyState({ icon: Icon, title, text, action }) {
   return (
-    <div ref={activeRef} className="group mx-auto max-w-lg">
+    <div className="group mx-auto max-w-lg">
       <Card
         tone="soft"
         padding="none"

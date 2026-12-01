@@ -5,6 +5,7 @@ import { readImageAsDataURL } from '../utils/image'
 import { isSupabaseConfigured, supabase } from './supabaseClient'
 
 const RECEIPTS_KEY = 'aquapool_receipts'
+const STORAGE_PREFIX = 'storage:'
 
 export function loadReceipts() {
   try {
@@ -16,41 +17,57 @@ export function loadReceipts() {
   }
 }
 
-async function uploadToSupabaseStorage(key, dataUrl) {
-  if (!isSupabaseConfigured || !supabase || !dataUrl?.startsWith('data:')) return null
-  try {
-    const blob = await (await fetch(dataUrl)).blob()
-    const path = `${key.replace(':', '/')}-${Date.now()}.jpg`
-    const { error } = await supabase.storage.from('receipts').upload(path, blob, {
-      contentType: 'image/jpeg',
-      upsert: true,
-    })
-    if (error) return null
-    const { data } = supabase.storage.from('receipts').getPublicUrl(path)
-    const publicUrl = data?.publicUrl ?? null
-    if (publicUrl) {
-      const [kind, idStr] = key.split(':')
-      const id = Number(idStr)
-      if (Number.isFinite(id)) {
-        const table = kind === 'booking' ? 'bookings' : kind === 'membership' ? 'memberships' : null
-        if (table) await supabase.from(table).update({ receipt_url: publicUrl }).eq('id', id)
-      }
-    }
-    return publicUrl
-  } catch {
-    return null
-  }
+export async function resolveReceiptUrl(ref) {
+  if (!ref) return null
+  if (!String(ref).startsWith(STORAGE_PREFIX)) return ref
+  if (!isSupabaseConfigured || !supabase) return null
+  const path = String(ref).slice(STORAGE_PREFIX.length)
+  const { data, error } = await supabase.storage.from('receipts').createSignedUrl(path, 3600)
+  if (error) return null
+  return data?.signedUrl ?? null
 }
 
-export function saveReceiptData(key, dataUrl, name = 'chek.jpg') {
+async function uploadToSupabaseStorage(key, dataUrl) {
+  if (!isSupabaseConfigured || !supabase || !dataUrl?.startsWith('data:')) return null
+  const { data: authData } = await supabase.auth.getUser()
+  const userId = authData?.user?.id
+  if (!userId) {
+    throw new Error('Chek yuklash uchun avval akkauntga kiring.')
+  }
+  const blob = await (await fetch(dataUrl)).blob()
+  // Maxfiy bucket RLS qoidasi: birinchi papka auth.uid() bo'lishi shart
+  const path = `${userId}/${key.replace(':', '-')}-${Date.now()}.jpg`
+  const { error } = await supabase.storage.from('receipts').upload(path, blob, {
+    contentType: 'image/jpeg',
+    upsert: true,
+  })
+  if (error) {
+    throw new Error("Chekni serverga yuklab bo'lmadi: " + error.message)
+  }
+  const ref = `${STORAGE_PREFIX}${path}`
+  const [kind, idStr] = key.split(':')
+  const id = Number(idStr)
+  if (Number.isFinite(id)) {
+    const table = kind === 'booking' ? 'bookings' : kind === 'membership' ? 'memberships' : null
+    if (table) {
+      const { error: dbErr } = await supabase.from(table).update({ receipt_url: ref }).eq('id', id)
+      if (dbErr) throw new Error("Chek havolasini saqlab bo'lmadi.")
+    }
+  }
+  return ref
+}
+
+export async function saveReceiptData(key, dataUrl, name = 'chek.jpg') {
+  const storageRef = await uploadToSupabaseStorage(key, dataUrl)
   const receipts = loadReceipts()
-  receipts[key] = { dataUrl, name, uploadedAt: new Date().toISOString() }
+  receipts[key] = { dataUrl, name, uploadedAt: new Date().toISOString(), storageRef }
   try {
     localStorage.setItem(RECEIPTS_KEY, JSON.stringify(receipts))
   } catch {
-    throw new Error("Chekni saqlab bo'lmadi: brauzer xotirasi to'lgan. Kichikroq rasm tanlang.")
+    if (!storageRef) {
+      throw new Error("Chekni saqlab bo'lmadi: brauzer xotirasi to'lgan. Kichikroq rasm tanlang.")
+    }
   }
-  uploadToSupabaseStorage(key, dataUrl).catch(() => {})
   return receipts[key]
 }
 

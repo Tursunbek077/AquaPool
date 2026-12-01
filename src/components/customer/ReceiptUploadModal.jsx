@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ImageUp } from 'lucide-react'
 import { saveReceiptData } from '../../services/receiptService'
 import { readImageAsDataURL } from '../../utils/image'
-import { Button, Modal } from '../common'
+import { Button, Modal, ReceiptImage } from '../common'
 
 // Karta o'tkazmasi cheki (skrinshot) yuklash oynasi. item - paymentService.buildPaymentItems elementi.
 export default function ReceiptUploadModal({ item, onClose, onSaved }) {
@@ -29,13 +29,17 @@ export default function ReceiptUploadModal({ item, onClose, onSaved }) {
     }
   }
 
-  function handleSave() {
+  async function handleSave() {
+    setBusy(true)
+    setError('')
     try {
-      saveReceiptData(item.key, picked.dataUrl, picked.name)
+      await saveReceiptData(item.key, picked.dataUrl, picked.name)
       onSaved()
       onClose()
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -70,7 +74,7 @@ export default function ReceiptUploadModal({ item, onClose, onSaved }) {
 
       {preview && (
         <figure className="mt-4">
-          <img
+          <ReceiptImage
             key={preview.length}
             src={preview}
             alt="Chek rasmi"
