@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { Menu, Phone, X } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { LogOut, Menu, Phone, X } from 'lucide-react'
 import { publicNav } from '../../data/navigation'
 import { siteInfo } from '../../data/siteInfo'
 import { useAuth } from '../../hooks/useAuth'
@@ -42,13 +42,20 @@ function Avatar({ profile }) {
 
 export default function Navbar() {
   const location = useLocation()
+  const navigate = useNavigate()
   const { profile, isSignedIn } = useProfile()
-  const { isAdmin } = useAuth()
+  const { isAdmin, signOut } = useAuth()
   // Menyu qaysi manzilda ochilgani saqlanadi: sahifa almashsa u o'zi yopilib qoladi
   const locationKey = location.pathname + location.hash
   const [openAt, setOpenAt] = useState(null)
   const menuOpen = openAt === locationKey
   const closeMenu = () => setOpenAt(null)
+
+  async function handleSignOut() {
+    closeMenu()
+    await signOut()
+    navigate('/')
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-aqua-300 bg-white/95 backdrop-blur">
@@ -92,14 +99,25 @@ export default function Navbar() {
             </Button>
           )}
           {isSignedIn ? (
-            <Link
-              to="/kabinet/bronlar"
-              aria-label="Shaxsiy kabinet"
-              className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-aqua-100"
-            >
-              <Avatar profile={profile} />
-              <span className="max-w-20 truncate">{(profile.name || 'Kabinet').split(' ')[0]}</span>
-            </Link>
+            <div className="flex items-center gap-1">
+              <Link
+                to="/kabinet/bronlar"
+                aria-label="Shaxsiy kabinet"
+                className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-aqua-100"
+              >
+                <Avatar profile={profile} />
+                <span className="max-w-20 truncate">{(profile.name || 'Kabinet').split(' ')[0]}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                title="Chiqish"
+                aria-label="Profildan chiqish"
+                className="grid size-8 place-items-center rounded-lg text-navy-500 transition-colors hover:bg-danger-50 hover:text-danger-600"
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+              </button>
+            </div>
           ) : (
             <Button as={Link} to="/kirish" variant="ghost" size="sm">
               Kirish
@@ -155,11 +173,11 @@ export default function Navbar() {
             </a>
             <div className="mt-2 grid grid-cols-2 gap-3">
               {isAdmin && (
-            <Button as={Link} to="/admin" variant="soft" size="sm">
-              Admin
-            </Button>
-          )}
-          {isSignedIn ? (
+                <Button as={Link} to="/admin" variant="soft" size="sm" fullWidth>
+                  Admin
+                </Button>
+              )}
+              {isSignedIn ? (
                 <Button as={Link} to="/kabinet/bronlar" variant="soft" fullWidth>
                   Kabinet
                 </Button>
@@ -171,6 +189,18 @@ export default function Navbar() {
               <Button as={Link} to="/jadval" fullWidth>
                 Bron qilish
               </Button>
+              {isSignedIn && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  fullWidth
+                  onClick={handleSignOut}
+                  leftIcon={<LogOut className="size-4" />}
+                  className="text-danger-600 hover:bg-danger-50"
+                >
+                  Chiqish
+                </Button>
+              )}
             </div>
           </nav>
         </div>

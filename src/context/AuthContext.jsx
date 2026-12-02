@@ -79,9 +79,12 @@ export function AuthProvider({ children }) {
         return res
       },
       async signOut() {
-        await signOutAuth()
-        setUser(null)
-        clearProfile()
+        try {
+          await signOutAuth()
+        } finally {
+          setUser(null)
+          clearProfile()
+        }
       },
       async updateUserProfile(changes) {
         if (!user) return null

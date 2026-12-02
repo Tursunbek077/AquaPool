@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { CircleCheck, KeyRound, LogOut, Save, Trash2, Upload } from 'lucide-react'
 import { Button, Card, Input } from '../components/common'
 import { useAuth } from '../hooks/useAuth'
@@ -186,7 +186,7 @@ function LengthMeter({ length }) {
 }
 
 function SecurityCard() {
-  const { isAuthenticated, changePassword } = useAuth()
+  const { changePassword } = useAuth()
   const [values, setValues] = useState({ current: '', next: '', repeat: '' })
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
@@ -228,67 +228,50 @@ function SecurityCard() {
       </h2>
       <p className="mt-1 text-[13px] text-navy-500 sm:text-sm">Parolni o&apos;zgartirish.</p>
 
-      {!isAuthenticated ? (
-        <div className="mt-4 rounded-xl bg-aqua-100 p-4 text-sm text-navy-700">
-          <p>
-            Siz hozir mehmon sifatida (faqat telefon orqali) kirgansiz. Parol o&apos;rnatish uchun akkauntga kiring yoki
-            ro&apos;yxatdan o&apos;ting.
+      <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-3 sm:mt-5 sm:gap-4">
+        <Input
+          label="Joriy parol"
+          type="password"
+          autoComplete="current-password"
+          value={values.current}
+          onChange={(e) => setValues((prev) => ({ ...prev, current: e.target.value }))}
+          error={errors.current}
+          inputClassName={FOCUS_GLOW}
+        />
+        <Input
+          label="Yangi parol"
+          type="password"
+          autoComplete="new-password"
+          value={values.next}
+          onChange={(e) => setValues((prev) => ({ ...prev, next: e.target.value }))}
+          error={errors.next}
+          inputClassName={FOCUS_GLOW}
+        />
+        {values.next && <LengthMeter length={values.next.length} />}
+        <Input
+          label="Yangi parolni takrorlang"
+          type="password"
+          autoComplete="new-password"
+          value={values.repeat}
+          onChange={(e) => setValues((prev) => ({ ...prev, repeat: e.target.value }))}
+          error={errors.repeat}
+          inputClassName={FOCUS_GLOW}
+        />
+        {submitError && (
+          <p role="alert" className="text-sm font-semibold text-danger-600">
+            {submitError}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button as={Link} to="/kirish" size="sm">
-              Kirish
-            </Button>
-            <Button as={Link} to="/royxatdan-otish" variant="soft" size="sm">
-              Ro&apos;yxatdan o&apos;tish
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-3 sm:mt-5 sm:gap-4">
-          <Input
-            label="Joriy parol"
-            type="password"
-            autoComplete="current-password"
-            value={values.current}
-            onChange={(e) => setValues((prev) => ({ ...prev, current: e.target.value }))}
-            error={errors.current}
-            inputClassName={FOCUS_GLOW}
-          />
-          <Input
-            label="Yangi parol"
-            type="password"
-            autoComplete="new-password"
-            value={values.next}
-            onChange={(e) => setValues((prev) => ({ ...prev, next: e.target.value }))}
-            error={errors.next}
-            inputClassName={FOCUS_GLOW}
-          />
-          {values.next && <LengthMeter length={values.next.length} />}
-          <Input
-            label="Yangi parolni takrorlang"
-            type="password"
-            autoComplete="new-password"
-            value={values.repeat}
-            onChange={(e) => setValues((prev) => ({ ...prev, repeat: e.target.value }))}
-            error={errors.repeat}
-            inputClassName={FOCUS_GLOW}
-          />
-          {submitError && (
-            <p role="alert" className="text-sm font-semibold text-danger-600">
-              {submitError}
-            </p>
-          )}
-          {sent && (
-            <p role="status" className="flex items-center gap-2 rounded-xl bg-success-50 p-3 text-[13px] font-semibold text-success-600 motion-safe:animate-fade-up sm:text-sm">
-              <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
-              Parolingiz muvaffaqiyatli yangilandi.
-            </p>
-          )}
-          <SweepButton type="submit" variant="dark" icon={KeyRound} loading={busy} className="self-start">
-            Parolni o&apos;zgartirish
-          </SweepButton>
-        </form>
-      )}
+        )}
+        {sent && (
+          <p role="status" className="flex items-center gap-2 rounded-xl bg-success-50 p-3 text-[13px] font-semibold text-success-600 motion-safe:animate-fade-up sm:text-sm">
+            <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
+            Parolingiz muvaffaqiyatli yangilandi.
+          </p>
+        )}
+        <SweepButton type="submit" variant="dark" icon={KeyRound} loading={busy} className="self-start">
+          Parolni o&apos;zgartirish
+        </SweepButton>
+      </form>
     </ProfileCard>
   )
 }
@@ -296,6 +279,7 @@ function SecurityCard() {
 export default function ProfilePage() {
   const { clear } = useProfile()
   const navigate = useNavigate()
+  const [signingOut, setSigningOut] = useState(false)
   // Kartalar ekranga kirganda birin-ketin chiqadi (harakatni kamaytirish yoqilgan bo'lsa yo'q)
   const [ref, inView] = useInView()
   const reveal = (ms) => ({
@@ -303,9 +287,14 @@ export default function ProfilePage() {
     className: inView ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0',
   })
 
-  function handleSignOut() {
-    clear()
-    navigate('/')
+  async function handleSignOut() {
+    setSigningOut(true)
+    try {
+      await clear()
+      navigate('/')
+    } finally {
+      setSigningOut(false)
+    }
   }
 
   return (
@@ -325,6 +314,7 @@ export default function ProfilePage() {
             </p>
             <Button
               variant="soft"
+              loading={signingOut}
               onClick={handleSignOut}
               leftIcon={<LogOut className="size-4 transition-transform duration-300 group-hover/btn:translate-x-1" />}
               className="group/btn"

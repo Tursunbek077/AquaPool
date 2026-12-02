@@ -31,10 +31,10 @@ export function ProfileProvider({ children }) {
         }
         return next
       },
-      clear() {
+      async clear() {
         setGuestProfile(clearProfile())
         if (isAuthenticated) {
-          signOut().catch(() => {})
+          await signOut()
         }
       },
     }),

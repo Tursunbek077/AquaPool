@@ -88,29 +88,51 @@ export async function getSessionUser() {
   }
 }
 
-export async function signInWithEmail({ email, password }) {
-  const normalized = String(email ?? '').trim().toLowerCase()
-  if (!normalized || !password) throw new Error('Email va parolni kiriting')
+function toLoginEmail(identifier) {
+  const raw = String(identifier ?? '').trim()
+  if (!raw) return ''
+  if (raw.includes('@')) return raw.toLowerCase()
+  const digits = raw.replace(/\D/g, '')
+  if (digits.length >= 9) return `u${digits}@aquapool.uz`
+  return ''
+}
+
+function formatAuthError(error) {
+  const msg = String(error?.message ?? '')
+  if (/invalid login credentials/i.test(msg)) return "Telefon raqam (yoki email) yoki parol noto'g'ri"
+  if (/user already registered|already been registered/i.test(msg)) {
+    return "Bu telefon raqam allaqachon ro'yxatdan o'tgan"
+  }
+  if (/email not confirmed/i.test(msg)) {
+    return "Akkaunt tasdiqlanmagan: Supabase'da Confirm email ni o'chiring"
+  }
+  if (/rate limit/i.test(msg)) return "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring."
+  return msg || "Autentifikatsiyada xatolik yuz berdi"
+}
+
+export async function signInWithEmail({ identifier, email, password }) {
+  const normalized = toLoginEmail(identifier ?? email)
+  if (!normalized || !password) throw new Error('Telefon raqam (yoki email) va parolni kiriting')
 
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.auth.signInWithPassword({ email: normalized, password })
-    if (error) throw new Error(error.message === 'Invalid login credentials' ? "Email yoki parol noto'g'ri" : error.message)
+    if (error) throw new Error(formatAuthError(error))
     return loadSupabaseProfile(data.user)
   }
 
   const users = readLocalUsers()
   const hash = await hashPassword(password)
   const found = users.find((u) => u.email === normalized && u.passwordHash === hash)
-  if (!found) throw new Error("Email yoki parol noto'g'ri")
+  if (!found) throw new Error("Telefon raqam (yoki email) yoki parol noto'g'ri")
   localStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id }))
   return sanitizeUser(found)
 }
 
 export async function registerWithEmail({ name, phone, email, password }) {
-  const normalized = String(email ?? '').trim().toLowerCase()
+  const normalized = toLoginEmail(email || phone)
   const cleanName = String(name ?? '').trim()
   if (cleanName.length < 2) throw new Error('Ismingizni kiriting')
-  if (!normalized) throw new Error('Email manzilni kiriting')
+  if (!normalized) throw new Error("Telefon raqamni to'liq kiriting")
   if (String(password ?? '').length < MIN_PASSWORD_LENGTH) {
     throw new Error(`Parol kamida ${MIN_PASSWORD_LENGTH} ta belgidan iborat bo'lsin`)
   }
@@ -121,17 +143,17 @@ export async function registerWithEmail({ name, phone, email, password }) {
       password,
       options: { data: { full_name: cleanName, phone } },
     })
-    if (error) throw new Error(error.message)
+    if (error) throw new Error(formatAuthError(error))
     if (!data.user) throw new Error("Ro'yxatdan o'tishda xatolik yuz berdi")
-    return {
-      user: data.session ? await loadSupabaseProfile(data.user) : null,
-      needsEmailConfirm: !data.session,
+    if (!data.session) {
+      throw new Error("Supabase'da Confirm email yoqilgan: Authentication -> Email bo'limida uni OFF qiling")
     }
+    return { user: await loadSupabaseProfile(data.user) }
   }
 
   const users = readLocalUsers()
   if (users.some((u) => u.email === normalized)) {
-    throw new Error("Bu email allaqachon ro'yxatdan o'tgan")
+    throw new Error("Bu telefon raqam allaqachon ro'yxatdan o'tgan")
   }
   const created = {
     id: `local-${Date.now()}`,
@@ -145,12 +167,21 @@ export async function registerWithEmail({ name, phone, email, password }) {
   }
   writeLocalUsers([created, ...users])
   localStorage.setItem(SESSION_KEY, JSON.stringify({ id: created.id }))
-  return { user: sanitizeUser(created), needsEmailConfirm: false }
+  return { user: sanitizeUser(created) }
 }
 
 export async function signOutAuth() {
   if (isSupabaseConfigured && supabase) {
-    await supabase.auth.signOut()
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) await supabase.auth.signOut({ scope: 'local' })
+    } catch {
+      try {
+        await supabase.auth.signOut({ scope: 'local' })
+      } catch {
+        // e'tiborsiz
+      }
+    }
     return
   }
   try {
@@ -206,7 +237,7 @@ export async function changeAuthPassword({ user, currentPassword, nextPassword }
     return
   }
 
-  const users = await ensureDemoAdmin()
+  const users = readLocalUsers()
   const idx = users.findIndex((u) => u.id === user.id)
   if (idx === -1) throw new Error('Foydalanuvchi topilmadi')
   const curHash = await hashPassword(currentPassword)

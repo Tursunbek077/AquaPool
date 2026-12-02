@@ -12,9 +12,12 @@ const PAYMENT_LABELS: Record<string, string> = {
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 
 function corsHeaders(req: Request) {
-  const allowed = Deno.env.get('ALLOWED_ORIGIN')?.trim()
+  const allowed = (Deno.env.get('ALLOWED_ORIGIN') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   const origin = req.headers.get('origin') ?? ''
-  const allowOrigin = allowed ? (origin === allowed ? allowed : allowed) : '*'
+  const allowOrigin = allowed.length > 0 ? (allowed.includes(origin) ? origin : allowed[0]) : '*'
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -43,10 +46,14 @@ Deno.serve(async (req) => {
 
   try {
     const token = Deno.env.get('TELEGRAM_BOT_TOKEN')
-    const chatId = Deno.env.get('TELEGRAM_CHAT_ID')
+    const rawChatIds = Deno.env.get('TELEGRAM_CHAT_ID') ?? ''
+    const chatIds = rawChatIds
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-    if (!token || !chatId || !supabaseUrl || !serviceKey) {
+    if (!token || chatIds.length === 0 || !supabaseUrl || !serviceKey) {
       return new Response(JSON.stringify({ error: 'Server secrets missing' }), {
         status: 500,
         headers: { ...headers, 'Content-Type': 'application/json' },
@@ -95,32 +102,29 @@ Deno.serve(async (req) => {
       .filter(Boolean)
       .join('\n')
 
-    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        parse_mode: 'HTML',
-        reply_markup: {
-          inline_keyboard: [
-            [
-              { text: '✅ Tasdiqlash', callback_data: `booking:confirmed:${booking.id}` },
-              { text: '❌ Rad etish', callback_data: `booking:rejected:${booking.id}` },
-            ],
-          ],
-        },
+    const results = await Promise.all(
+      chatIds.map(async (id) => {
+        const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: id,
+            text,
+            parse_mode: 'HTML',
+          }),
+        })
+        return tgRes.json()
       }),
-    })
+    )
 
-    const tgJson = await tgRes.json()
-    if (!tgJson.ok) {
+    const anyOk = results.some((r) => r?.ok)
+    if (!anyOk) {
       // Yuborish muvaffaqiyatsiz bo'lsa qayta urinish uchun bayroqni tiklaymiz
       await adminClient.from('bookings').update({ telegram_notified: false }).eq('id', booking.id)
     }
 
-    return new Response(JSON.stringify({ ok: tgJson.ok }), {
-      status: tgJson.ok ? 200 : 502,
+    return new Response(JSON.stringify({ ok: anyOk }), {
+      status: anyOk ? 200 : 502,
       headers: { ...headers, 'Content-Type': 'application/json' },
     })
   } catch (err) {

@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router'
-import { ArrowLeft, CalendarCheck, LayoutDashboard, Settings, Users, X } from 'lucide-react'
+import { ArrowLeft, CalendarCheck, LayoutDashboard, LogOut, Settings, Users, X } from 'lucide-react'
 import { adminNav } from '../../data/navigation'
 import { cn } from '../../utils/cn'
 import Logo from './Logo'
@@ -12,7 +12,7 @@ const ICONS = {
 }
 
 // Admin panelning yon menyusi. Katta ekranda doim ko'rinadi, mobilda ochiladigan panel.
-export default function AdminSidebar({ open, onClose }) {
+export default function AdminSidebar({ open, onClose, onSignOut }) {
   return (
     <>
       {open && (
@@ -66,7 +66,7 @@ export default function AdminSidebar({ open, onClose }) {
           </ul>
         </nav>
 
-        <div className="border-t border-navy-800 p-3">
+        <div className="flex flex-col gap-1 border-t border-navy-800 p-3">
           <Link
             to="/"
             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-aqua-400 transition-colors hover:bg-navy-800 hover:text-white"
@@ -74,6 +74,16 @@ export default function AdminSidebar({ open, onClose }) {
             <ArrowLeft className="size-5" aria-hidden="true" />
             Saytga qaytish
           </Link>
+          {onSignOut && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-danger-400 transition-colors hover:bg-navy-800 hover:text-danger-300"
+            >
+              <LogOut className="size-5" aria-hidden="true" />
+              Chiqish
+            </button>
+          )}
         </div>
       </aside>
     </>

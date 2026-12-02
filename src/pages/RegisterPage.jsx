@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { ArrowRight, CircleCheck, UserPlus } from 'lucide-react'
+import { ArrowRight, UserPlus } from 'lucide-react'
 import { Button, Card, Input, Section } from '../components/common'
 import BannerAmbient from '../components/home/BannerAmbient'
 import { useAuth } from '../hooks/useAuth'
 import { createTiltHandlers } from '../utils/cardEffects'
 import { formatPhoneInput } from '../utils/formatters'
-import { isFilled, isValidEmail, isValidUzPhone } from '../utils/validators'
+import { isFilled, isValidUzPhone } from '../utils/validators'
 
 const { onPointerMove, onPointerLeave } = createTiltHandlers(0)
 const FOCUS_GLOW = 'focus:shadow-[0_0_0_4px_rgb(8_126_139/0.15)]'
@@ -15,10 +15,9 @@ const MIN_PASSWORD_LENGTH = 8
 export default function RegisterPage() {
   const { isAuthenticated, register } = useAuth()
   const navigate = useNavigate()
-  const [values, setValues] = useState({ name: '', phone: '', email: '', password: '', repeat: '' })
+  const [values, setValues] = useState({ name: '', phone: '', password: '', repeat: '' })
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
-  const [confirmNotice, setConfirmNotice] = useState(false)
   const [busy, setBusy] = useState(false)
 
   if (isAuthenticated) return <Navigate to="/kabinet/bronlar" replace />
@@ -32,7 +31,6 @@ export default function RegisterPage() {
     const next = {}
     if (!isFilled(values.name, 2)) next.name = 'Ism va familiyangizni kiriting'
     if (!isValidUzPhone(values.phone)) next.phone = "Telefon raqamni to'liq kiriting: +998 90 123-45-67"
-    if (!isValidEmail(values.email)) next.email = "Email manzilni to'g'ri kiriting"
     if (values.password.length < MIN_PASSWORD_LENGTH) {
       next.password = `Parol kamida ${MIN_PASSWORD_LENGTH} ta belgidan iborat bo'lsin`
     }
@@ -43,17 +41,12 @@ export default function RegisterPage() {
 
     setBusy(true)
     try {
-      const res = await register({
+      await register({
         name: values.name.trim(),
         phone: values.phone,
-        email: values.email.trim(),
         password: values.password,
       })
-      if (res.needsEmailConfirm) {
-        setConfirmNotice(true)
-      } else {
-        navigate('/kabinet/bronlar', { replace: true })
-      }
+      navigate('/kabinet/bronlar', { replace: true })
     } catch (err) {
       setSubmitError(err?.message || "Ro'yxatdan o'tishda xatolik yuz berdi")
     } finally {
@@ -90,87 +83,62 @@ export default function RegisterPage() {
               Shaxsiy kabinet ochib, bronlar va a&apos;zolik holatini istalgan qurilmadan kuzatib boring.
             </p>
 
-            {confirmNotice ? (
-              <div className="rounded-xl bg-success-50 p-4 text-sm text-success-600">
-                <p className="flex items-center gap-2 font-bold">
-                  <CircleCheck className="size-5 shrink-0" aria-hidden="true" />
-                  Tasdiqlash xati yuborildi!
-                </p>
-                <p className="mt-1 text-xs leading-relaxed">
-                  Email pochtangizga yuborilgan havola orqali akkauntni tasdiqlang, so&apos;ng tizimga kiring.
-                </p>
-                <Button as={Link} to="/kirish" size="sm" className="mt-4">
-                  Kirish sahifasiga o&apos;tish
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 sm:gap-4">
-                <Input
-                  label="Ism va familiyangiz"
-                  autoComplete="name"
-                  value={values.name}
-                  onChange={(e) => setField('name', e.target.value)}
-                  error={errors.name}
-                  inputClassName={FOCUS_GLOW}
-                />
-                <Input
-                  label="Telefon raqamingiz"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="+998 90 123-45-67"
-                  value={values.phone}
-                  onChange={(e) => setField('phone', formatPhoneInput(e.target.value))}
-                  error={errors.phone}
-                  inputClassName={FOCUS_GLOW}
-                />
-                <Input
-                  label="Email manzilingiz"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="ism@example.com"
-                  value={values.email}
-                  onChange={(e) => setField('email', e.target.value)}
-                  error={errors.email}
-                  inputClassName={FOCUS_GLOW}
-                />
-                <Input
-                  label="Parol"
-                  type="password"
-                  autoComplete="new-password"
-                  value={values.password}
-                  onChange={(e) => setField('password', e.target.value)}
-                  error={errors.password}
-                  hint={`Kamida ${MIN_PASSWORD_LENGTH} ta belgi`}
-                  inputClassName={FOCUS_GLOW}
-                />
-                <Input
-                  label="Parolni takrorlang"
-                  type="password"
-                  autoComplete="new-password"
-                  value={values.repeat}
-                  onChange={(e) => setField('repeat', e.target.value)}
-                  error={errors.repeat}
-                  inputClassName={FOCUS_GLOW}
-                />
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 sm:gap-4">
+              <Input
+                label="Ism va familiyangiz"
+                autoComplete="name"
+                value={values.name}
+                onChange={(e) => setField('name', e.target.value)}
+                error={errors.name}
+                inputClassName={FOCUS_GLOW}
+              />
+              <Input
+                label="Telefon raqamingiz"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+998 90 123-45-67"
+                value={values.phone}
+                onChange={(e) => setField('phone', formatPhoneInput(e.target.value))}
+                error={errors.phone}
+                inputClassName={FOCUS_GLOW}
+              />
+              <Input
+                label="Parol"
+                type="password"
+                autoComplete="new-password"
+                value={values.password}
+                onChange={(e) => setField('password', e.target.value)}
+                error={errors.password}
+                hint={`Kamida ${MIN_PASSWORD_LENGTH} ta belgi`}
+                inputClassName={FOCUS_GLOW}
+              />
+              <Input
+                label="Parolni takrorlang"
+                type="password"
+                autoComplete="new-password"
+                value={values.repeat}
+                onChange={(e) => setField('repeat', e.target.value)}
+                error={errors.repeat}
+                inputClassName={FOCUS_GLOW}
+              />
 
-                {submitError && (
-                  <p role="alert" className="text-sm font-semibold text-danger-600">
-                    {submitError}
-                  </p>
-                )}
+              {submitError && (
+                <p role="alert" className="text-sm font-semibold text-danger-600">
+                  {submitError}
+                </p>
+              )}
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  loading={busy}
-                  rightIcon={<ArrowRight className="size-4" />}
-                  className="group/btn relative overflow-hidden"
-                >
-                  Ro&apos;yxatdan o&apos;tish
-                </Button>
-              </form>
-            )}
+              <Button
+                type="submit"
+                size="lg"
+                loading={busy}
+                rightIcon={<ArrowRight className="size-4" />}
+                className="group/btn relative overflow-hidden"
+              >
+                Ro&apos;yxatdan o&apos;tish
+              </Button>
+            </form>
 
             <p className="mt-4 text-center text-xs text-navy-500 sm:text-sm">
               Akkauntingiz bormi?{' '}

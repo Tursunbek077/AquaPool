@@ -1,14 +1,21 @@
 import { useState } from 'react'
-import { Link, Navigate, Outlet } from 'react-router'
-import { Menu, ShieldAlert } from 'lucide-react'
+import { Link, Navigate, Outlet, useNavigate } from 'react-router'
+import { LogOut, Menu, ShieldAlert } from 'lucide-react'
 import { Button, Card, Spinner } from '../components/common'
 import { AdminSidebar, ScrollToTop } from '../components/layout'
 import { useAuth } from '../hooks/useAuth'
 
 // Admin panel: faqat role === 'admin' bo'lgan foydalanuvchilar uchun himoyalangan (RBAC).
 export default function AdminLayout() {
-  const { loading, isAuthenticated, isAdmin, signOut } = useAuth()
+  const { user, loading, isAuthenticated, isAdmin, signOut } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const navigate = useNavigate()
+
+  async function handleSignOut() {
+    setSidebarOpen(false)
+    await signOut()
+    navigate('/kirish')
+  }
 
   if (loading) {
     return (
@@ -40,7 +47,7 @@ export default function AdminLayout() {
             <Button as={Link} to="/kabinet/bronlar" size="sm">
               Mening kabinetim
             </Button>
-            <Button variant="ghost" size="sm" onClick={signOut}>
+            <Button variant="ghost" size="sm" onClick={handleSignOut}>
               Chiqish
             </Button>
           </div>
@@ -52,18 +59,34 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-aqua-50">
       <ScrollToTop />
-      <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} onSignOut={handleSignOut} />
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-aqua-300 bg-white/95 px-4 backdrop-blur sm:px-8">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Menyuni ochish"
-            className="rounded-lg p-2 text-navy-900 hover:bg-aqua-200 lg:hidden"
-          >
-            <Menu className="size-6" aria-hidden="true" />
-          </button>
-          <p className="font-display text-base font-bold">Ma'muriyat paneli</p>
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-aqua-300 bg-white/95 px-4 backdrop-blur sm:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Menyuni ochish"
+              className="rounded-lg p-2 text-navy-900 hover:bg-aqua-200 lg:hidden"
+            >
+              <Menu className="size-6" aria-hidden="true" />
+            </button>
+            <p className="font-display text-base font-bold">Ma&apos;muriyat paneli</p>
+          </div>
+          <div className="flex items-center gap-3">
+            {user?.email && (
+              <span className="hidden text-xs font-medium text-navy-500 sm:inline">{user.email}</span>
+            )}
+            <Button
+              type="button"
+              variant="soft"
+              size="sm"
+              onClick={handleSignOut}
+              leftIcon={<LogOut className="size-4" />}
+            >
+              Chiqish
+            </Button>
+          </div>
         </header>
         <main className="px-4 py-6 sm:px-8">
           <Outlet />

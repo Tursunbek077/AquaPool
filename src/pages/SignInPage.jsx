@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
-import { LogIn } from 'lucide-react'
+import { KeyRound, LogIn } from 'lucide-react'
 import { Button, Card, Input, Section, Spinner } from '../components/common'
 import BannerAmbient from '../components/home/BannerAmbient'
 import { useAuth } from '../hooks/useAuth'
 import { createTiltHandlers } from '../utils/cardEffects'
-import { isValidEmail } from '../utils/validators'
+import { formatPhoneInput } from '../utils/formatters'
+import { isValidEmail, isValidUzPhone } from '../utils/validators'
 
 const { onPointerMove, onPointerLeave } = createTiltHandlers(0)
 const FOCUS_GLOW = 'focus:shadow-[0_0_0_4px_rgb(8_126_139/0.15)]'
@@ -14,7 +15,7 @@ export default function SignInPage() {
   const { isAuthenticated, isAdmin, loading, signIn } = useAuth()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const [values, setValues] = useState({ email: '', password: '' })
+  const [values, setValues] = useState({ identifier: '', password: '' })
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -34,10 +35,21 @@ export default function SignInPage() {
     return <Navigate to={safeNext || (isAdmin ? '/admin' : '/kabinet/bronlar')} replace />
   }
 
+  function handleIdentifierChange(raw) {
+    const looksLikePhone = /^[+\d\s()-]+$/.test(raw) && !raw.includes('@')
+    setValues((prev) => ({
+      ...prev,
+      identifier: looksLikePhone ? formatPhoneInput(raw) : raw,
+    }))
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     const next = {}
-    if (!isValidEmail(values.email)) next.email = "Email manzilni to'g'ri kiriting"
+    const idTrimmed = values.identifier.trim()
+    if (!isValidUzPhone(idTrimmed) && !isValidEmail(idTrimmed)) {
+      next.identifier = "Telefon raqam (+998 90 123-45-67) yoki emailni to'g'ri kiriting"
+    }
     if (!values.password) next.password = 'Parolni kiriting'
     setErrors(next)
     setSubmitError('')
@@ -45,7 +57,7 @@ export default function SignInPage() {
 
     setBusy(true)
     try {
-      const signed = await signIn({ email: values.email.trim(), password: values.password })
+      const signed = await signIn({ identifier: idTrimmed, password: values.password })
       const dest = safeNext || (signed?.role === 'admin' ? '/admin' : '/kabinet/bronlar')
       navigate(dest, { replace: true })
     } catch (err) {
@@ -75,24 +87,24 @@ export default function SignInPage() {
             <span className="relative inline-flex motion-safe:animate-float">
               <span aria-hidden="true" className="absolute inset-0 rounded-xl bg-ocean-600/30 motion-safe:animate-ripple" />
               <span className="relative flex size-11 items-center justify-center rounded-xl bg-aqua-200 text-ocean-600 sm:size-12">
-                <LogIn className="size-5 sm:size-6" aria-hidden="true" />
+                <KeyRound className="size-5 sm:size-6" aria-hidden="true" />
               </span>
             </span>
 
             <h1 className="mt-3 text-xl font-extrabold tracking-tight sm:mt-4 sm:text-2xl">Tizimga kirish</h1>
             <p className="mb-4 mt-1 text-[13px] leading-snug text-navy-500 sm:mb-5 sm:text-sm">
-              Shaxsiy kabinetingizga yoki ma&apos;muriyat paneliga kirish uchun email va parolingizni kiriting.
+              Shaxsiy kabinetingizga kirish uchun telefon raqamingiz (yoki email) va parolingizni kiriting.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 sm:gap-4">
               <Input
-                label="Email manzilingiz"
-                type="email"
-                autoComplete="email"
-                placeholder="ism@example.com"
-                value={values.email}
-                onChange={(e) => setValues((prev) => ({ ...prev, email: e.target.value }))}
-                error={errors.email}
+                label="Telefon raqam yoki Email"
+                type="text"
+                autoComplete="username"
+                placeholder="+998 90 123-45-67"
+                value={values.identifier}
+                onChange={(e) => handleIdentifierChange(e.target.value)}
+                error={errors.identifier}
                 inputClassName={FOCUS_GLOW}
               />
               <Input
